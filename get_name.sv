@@ -1,8 +1,8 @@
-module get_name(
-	input logic clk,
-	input logic in,
-	output ??? name
-);
+// module get_name(
+// 	input logic clk,
+// 	input logic in,
+// 	output ??? name
+// );
 
 
-endmodule
+// endmodule
