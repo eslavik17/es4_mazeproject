@@ -29,6 +29,11 @@ module character_input_tb;
         ps2_data = 1;
         endtask
 
+        always @(posedge game_clk) begin
+                if (valid) $display("valid: %c (%h)", character, character);
+                else if (dut.done) $display("INVALID! frame %b", dut.bit_stream);
+        end
+
         initial begin
 
                 #1000 reset = 0;
@@ -36,15 +41,15 @@ module character_input_tb;
                 send_11_bits(11'b11010000010);
                 #50000;
                 #50000;
-                $display("Character is now %h, valid is %b", character, valid);
                 send_11_bits(11'b11010000100);
                 #50000;
                 #50000;
-                $display("Character is now %h, valid is %b", character, valid);
                 send_11_bits(11'b10010000110);
                 #50000;
                 #50000;
-                $display("Character is now %h, valid is %b", character, valid);
+                send_11_bits(11'b10010001110);
+                #50000;
+                #50000;
                 $finish;
         end
 
