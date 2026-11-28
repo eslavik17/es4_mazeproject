@@ -3,27 +3,61 @@ module character_input(
         input logic reset,
 	input logic ps2_clk,
 	input logic ps2_data,
-	output logic [7:0] character
+	output logic [7:0] character,
+        output logic valid
 );
 
+        // Step 1: Syncronize the clocks
+
+        logic [1:0] ps2_clk_sync; // these hold stable clock values
+        logic [1:0] ps2_data_sync; // data corresponding to stable clock values
+
+        always_ff @(posedge game_clk) begin
+                ps2_clk_sync = { ps2_clk, ps2_clk_sync[1] };
+                ps2_data_sync = { ps2_data, ps2_data_sync[1] };
+        end
+
+        logic fall;
+
+        // The falling edge is when the prev is 1 and current is 0
+        assign fall = ~ps2_clk_sync[0] & ps2_clk_sync[1];
+
+        // Step 2: track the bit history using a shift register
+        
         logic [10:0] bit_hist;
         logic [3:0] bit_count;
+        logic [3:0] high_count;
 
         logic [10:0] bit_stream;
 
-        always_ff @(posedge ps2_clk) begin
+        always_ff @(posedge game_clk) begin
+                // Everything resets to 0
                 if (reset) begin
-                        bit_count  <= '0;
-                        bit_stream <= '0;
+                        bit_count  <= 1'b0;
+                        bit_stream <= 1'b0;
+                        high_count <= 1'b0;
                 end
-                else if (bit_count == 4'd11) begin
-                        bit_hist <= 1'b0;
-                        bit_count <= 1'b0;
-                        bit_stream <= bit_hist;
+                // Only move bits on the falling edge of the ps2 clock
+                else if (fall) begin
+                        // Shift the bits to the right
+                        bit_hist <= { ps2_data_sync[1], bit_hist[10:1] };
+                        // Extract the bit stream after reading 10 bits
+                        if (bit_count == 4'd10) begin
+                                bit_hist <= 1'b0;
+                                bit_count <= 1'b0;
+                                bit_stream <= { ps2_data_sync[1], bit_hist[10:1] };
+                        end
+                        // Increment bit count
+                        else bit_count <= bit_count + 1'b1;
+                        if (ps2_data_sync[1] == 1'b1) high_count = high_count + 1'b1;
                 end
-                bit_hist <= { ps2_data, bit_hist[10:1] };
-                bit_count <= bit_count + 1'b1;
         end
+
+        // Step 3: Verify (still haven't done)
+
+        assign valid = ~(high_count & bit_stream[9]);
+
+        // Step 4: Extract the character
 
         assign character = bit_stream[8:1];
 

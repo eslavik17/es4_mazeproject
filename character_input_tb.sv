@@ -4,13 +4,15 @@ module character_input_tb;
         logic ps2_clk = 1;
         logic reset = 1;
         logic [7:0] character;
+        logic valid;
 
         character_input dut(
                 .game_clk(game_clk),
                 .reset(reset),
                 .ps2_clk(ps2_clk),
                 .ps2_data(ps2_data),
-                .character(character)
+                .character(character),
+                .valid(valid)
         );
 
         // Set up an artificial game clock
@@ -34,15 +36,15 @@ module character_input_tb;
                 send_11_bits(11'b11010000010);
                 #50000;
                 #50000;
-                $display("Character is now %h", character);
+                $display("Character is now %h, valid is %b", character, valid);
                 send_11_bits(11'b11010000100);
                 #50000;
                 #50000;
-                $display("Character is now %h", character);
+                $display("Character is now %h, valid is %b", character, valid);
                 send_11_bits(11'b10010000110);
                 #50000;
                 #50000;
-                $display("Character is now %h", character);
+                $display("Character is now %h, valid is %b", character, valid);
                 $finish;
         end
 
