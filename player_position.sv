@@ -1,13 +1,65 @@
-module player_position (
+module player_position #(
+	parameter [6:0] WIDTH = 7'd40,
+	parameter [6:0] HEIGHT = 7'd30,
+	parameter [6:0] START_X = 7'd2,
+	parameter [6:0] START_Y = 7'd2
+) (
 	input logic clk,
 	input logic reset,
 	input logic enable,
 	input logic up, down, left, right,
 	input logic wall,
-	output logic [5:0] next_x, next_y,
-	output logic [5:0] player_x, player_y,
+	input logic is_end,
+	output logic [6:0] next_x, next_y,
+	output logic [6:0] player_x, player_y,
 	output logic [1:0] direction,
 	output logic win
 );
+
+	logic up_prev, down_prev, left_prev, right_prev;
+	logic up_rise, down_rise, left_rise, right_rise;
+	logic req_valid;
+	logic [1:0] req_dir;
+	logic in_bounds;
+
+	assign up_rise = up & ~up_prev;
+	assign down_rise = down & ~down_prev;
+	assign left_rise = left & ~left_prev;
+	assign right_rise = right & ~right_prev;
+
+	assign req_valid = up_rise | down_rise | left_rise | right_rise;
+	assign req_dir = up_rise ? 2'd0 : down_rise ? 2'd1 : left_rise ? 2'd2 : 2'd3;
+
+	assign in_bounds = (req_dir == 2'd0) ? (player_y != 7'd0) :
+	                   (req_dir == 2'd1) ? (player_y + 7'd1 < HEIGHT) :
+	                   (req_dir == 2'd2) ? (player_x != 7'd0) :
+	                                       (player_x + 7'd1 < WIDTH);
+
+	assign next_x = !req_valid ? player_x :
+	                (req_dir == 2'd2) ? player_x - 7'd1 :
+	                (req_dir == 2'd3) ? player_x + 7'd1 : player_x;
+	assign next_y = !req_valid ? player_y :
+	                (req_dir == 2'd0) ? player_y - 7'd1 :
+	                (req_dir == 2'd1) ? player_y + 7'd1 : player_y;
+
+	always_ff @(posedge clk) begin
+		up_prev <= up;
+		down_prev <= down;
+		left_prev <= left;
+		right_prev <= right;
+		if (reset || !enable) begin
+			player_x <= START_X;
+			player_y <= START_Y;
+			direction <= 2'd3;
+			win <= 1'b0;
+		end else if (req_valid && !win) begin
+			direction <= req_dir;
+			if (in_bounds && !wall) begin
+				player_x <= next_x;
+				player_y <= next_y;
+				if (is_end) win <= 1'b1;
+			end
+		end
+	end
 
 endmodule
