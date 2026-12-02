@@ -27,7 +27,9 @@ always_ff @(posedge clk) begin
                         end
                 end
                 else begin // Case 3: a valid key is pressed
-                        name[len] <= key;
+                        // Change lowercase to uppercase
+                        if (key >= 8'h61 && key <= 8'h7a) name[len] <= key - 8'd32;
+                        else name[len] <= key;
                         len <= len + 1'b1;
                 end
         end
