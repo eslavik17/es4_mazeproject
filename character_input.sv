@@ -51,6 +51,7 @@ module character_input(
                         // Increment bit count
                         else bit_count <= bit_count + 1'b1;
                 end
+                if (valid) character <= bit_stream[8:1];
         end
 
         // Step 3: Verify (still haven't done)
@@ -58,9 +59,5 @@ module character_input(
         assign valid = done && (bit_stream[0] == 1'b0) &&
                           (bit_stream[10] == 1'b1) &&
                           (^bit_stream[9:1] == 1'b1);
-
-        // Step 4: Extract the character
-
-        assign character = bit_stream[8:1];
 
 endmodule

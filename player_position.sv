@@ -8,8 +8,6 @@ module player_position #(
 	input logic reset,
 	input logic enable,
 	input logic up, down, left, right,
-	input logic wall,
-	input logic is_end,
 	output logic [6:0] next_x, next_y,
 	output logic [6:0] player_x, player_y,
 	output logic [1:0] direction,
@@ -21,6 +19,9 @@ module player_position #(
 	logic req_valid;
 	logic [1:0] req_dir;
 	logic in_bounds;
+	logic wall;   // is the place we are moving into a wall?
+	logic is_end; // is the place we are moving into the end?
+	logic start;
 
 	assign up_rise = up & ~up_prev;
 	assign down_rise = down & ~down_prev;
@@ -41,6 +42,15 @@ module player_position #(
 	assign next_y = !req_valid ? player_y :
 	                (req_dir == 2'd0) ? player_y - 7'd1 :
 	                (req_dir == 2'd1) ? player_y + 7'd1 : player_y;
+
+	// Look up the maze at the tile the player is trying to move into
+	maze_design maze (
+		.tile_column (next_x),
+		.tile_row    (next_y),
+		.wall        (wall),
+		.is_start    (start), // We don't use this but have to pass something here
+		.is_end      (is_end)
+	);
 
 	always_ff @(posedge clk) begin
 		up_prev <= up;
