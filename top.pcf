@@ -1,0 +1,16 @@
+# top.pcf
+# pin labels
+
+set_io hsync_top 25
+set_io vsync_top 23
+
+set_io red[1] 37
+set_io red[0] 31
+set_io green[1] 35
+set_io green[0] 32
+set_io blue[1] 27
+set_io blue[0] 26
+
+# connect 12M to other pin
+set_io clk 19
+set_io pix_clk 20
