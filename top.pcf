@@ -14,3 +14,16 @@ set_io blue[0] 26
 # connect 12M to other pin
 set_io clk 19
 set_io pix_clk 20
+
+# temporary key testing output pins
+set_io -pullup yes ps2_clk 38
+set_io -pullup yes ps2_data 28
+
+set_io key_pressed[7] 44
+set_io key_pressed[6] 4
+set_io key_pressed[5] 3
+set_io key_pressed[4] 48
+set_io key_pressed[3] 45
+set_io key_pressed[2] 47
+set_io key_pressed[1] 46
+set_io key_pressed[0] 2

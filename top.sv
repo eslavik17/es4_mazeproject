@@ -1,102 +1,102 @@
-// top.sv for Lab07
-// attempting to implement the maze on the vga display
+// // top.sv for Lab07
+// // attempting to implement the maze on the vga display
 
-module top(
-    input logic clk,
-    // input logic start_btn, (will eventually need)
-    output logic [1:0] red,
-    output logic [1:0] green,
-    output logic [1:0] blue,
-    output logic hsync_top,
-    output logic vsync_top,
-    output logic pix_clk // the output clock
-);
+// module top(
+//     input logic clk,
+//     // input logic start_btn, (will eventually need)
+//     output logic [1:0] red,
+//     output logic [1:0] green,
+//     output logic [1:0] blue,
+//     output logic hsync_top,
+//     output logic vsync_top,
+//     output logic pix_clk, // the output clock
+// );
 
-// rgb define
-logic [5:0] rgb_top; 
+// // rgb define
+// logic [5:0] rgb_top; 
 
-// Specifying the three colors
-assign red   = rgb_top[5:4];
-assign green = rgb_top[3:2];
-assign blue  = rgb_top[1:0];
+// // Specifying the three colors
+// assign red   = rgb_top[5:4];
+// assign green = rgb_top[3:2];
+// assign blue  = rgb_top[1:0];
 
-// Creating an instance of the vga module 
-logic hsync_c, vsync_c, valid_top;
-logic [9:0] row_top, col_top;
+// // Creating an instance of the vga module 
+// logic hsync_c, vsync_c, valid_top;
+// logic [9:0] row_top, col_top;
 
-// Declaring logic needed for clock
-logic clk2;
-logic pll_locked;
-logic clock_out; 
+// // Declaring logic needed for clock
+// logic clk2;
+// logic pll_locked;
+// logic clock_out; 
 
-// Declaring logic for the different screen displays
-logic [5:0] maze_rgb, start_rgb, lost_rgb;
-// logic show_start = 1'b1; // this makes it start on the start screen
-logic show_lost = 1'b1; // temporarily making this the first on that comes up 
-// for testing purposes
+// // Declaring logic for the different screen displays
+// logic [5:0] maze_rgb, start_rgb, lost_rgb;
+// // logic show_start = 1'b1; // this makes it start on the start screen
+// logic show_lost = 1'b1; // temporarily making this the first on that comes up 
+// // for testing purposes
 
 
-// Add an instance of pll to drive the pixel clock
-mypll pll (
-    .clock_in   (clk),
-    .clock_out   (pix_clk), 
-    .locked (pll_locked),
-    .global_clock (clk2)
-); 
+// // Add an instance of pll to drive the pixel clock
+// mypll pll (
+//     .clock_in   (clk),
+//     .clock_out   (pix_clk), 
+//     .locked (pll_locked),
+//     .global_clock (clk2)
+// ); 
 
-// An instance of the vga display 
-vga vga_i (
-    .clock_out  (clk2),
-    // should have an input as a color Connor says 
-    .hsync (hsync_c),
-    .vsync (vsync_c),
-    .valid (valid_top),
-    .row_out  (row_top),
-    .column_out  (col_top)
-    // output color from vga 
-);
+// // An instance of the vga display 
+// vga vga_i (
+//     .clock_out  (clk2),
+//     // should have an input as a color Connor says 
+//     .hsync (hsync_c),
+//     .vsync (vsync_c),
+//     .valid (valid_top),
+//     .row_out  (row_top),
+//     .column_out  (col_top)
+//     // output color from vga 
+// );
 
-// Instance to generate the maze 
-maze_gen #(.tile_shift(4)) pat (
-    .valid (valid_top),
-    .row (row_top),
-    .column (col_top),
-    .color (maze_rgb) // previously was rgb_top
-);
+// // Instance to generate the maze 
+// maze_gen #(.tile_shift(4)) pat (
+//     .valid (valid_top),
+//     .row (row_top),
+//     .column (col_top),
+//     .color (maze_rgb) // previously was rgb_top
+// );
 
-// Instance to generate the start screen
-start_screen my_start (
-    .x (col_top),
-    .y (row_top),
-    .active (valid_top),
-    .rgb (start_rgb)
-); 
+// // Instance to generate the start screen
+// start_screen my_start (
+//     .x (col_top),
+//     .y (row_top),
+//     .active (valid_top),
+//     .rgb (start_rgb)
+// ); 
 
-// Instance to generate the start screen
-lost_screen my_lost (
-    .x (col_top),
-    .y (row_top),
-    .active (valid_top),
-    .rgb (lost_rgb)
-); 
-// Stay on the start screen until space is pressed
-// No start button currently implemented so this is commented out for now
-/*
-always_ff @(posedge clk2) begin
-    if(start_btn) show_start <= 1'b0; 
-end
-*/ 
+// // Instance to generate the start screen
+// lost_screen my_lost (
+//     .x (col_top),
+//     .y (row_top),
+//     .active (valid_top),
+//     .rgb (lost_rgb)
+// ); 
+// // Stay on the start screen until space is pressed
+// // No start button currently implemented so this is commented out for now
+// /*
+// always_ff @(posedge clk2) begin
+//     if(start_btn) show_start <= 1'b0; 
+// end
+// */ 
 
-// Set color ouput signal to start screen display unless the show_start
-// logic changes to 0. 
-// may need to eventually encode the screens with multiple bits 
-// assign rgb_top = show_start ? start_rgb: maze_rgb; 
-assign rgb_top = maze_rgb; 
+// // Set color ouput signal to start screen display unless the show_start
+// // logic changes to 0. 
+// // may need to eventually encode the screens with multiple bits 
+// // assign rgb_top = show_start ? start_rgb: maze_rgb; 
+// assign rgb_top = maze_rgb; 
 
-// Move clock forwards
-always_ff @(posedge pix_clk) begin
-    hsync_top <= hsync_c;
-    vsync_top <= vsync_c; 
-end
+// // Move clock forwards
+// always_ff @(posedge pix_clk) begin
+//     hsync_top <= hsync_c;
+//     vsync_top <= vsync_c; 
+// end
 
-endmodule
+// endmodule

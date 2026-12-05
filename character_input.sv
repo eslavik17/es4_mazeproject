@@ -34,8 +34,8 @@ module character_input(
                 done <= 1'b0;
                 // Everything resets to 0
                 if (reset) begin
-                        bit_count  <= 1'b0;
-                        bit_stream <= 1'b0;
+                        bit_count  <= 4'b0;
+                        bit_stream <= 11'b0;
                 end
                 // Only move bits on the falling edge of the ps2 clock
                 else if (fall) begin
@@ -43,8 +43,8 @@ module character_input(
                         bit_hist <= { ps2_data_sync[1], bit_hist[10:1] };
                         // Extract the bit stream after reading 10 bits
                         if (bit_count == 4'd10) begin
-                                bit_hist <= 1'b0;
-                                bit_count <= 1'b0;
+                                bit_hist <= 11'b0;
+                                bit_count <= 4'b0;
                                 done <= 1'b1;
                                 bit_stream <= { ps2_data_sync[1], bit_hist[10:1] };
                         end
