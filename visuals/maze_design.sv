@@ -5,13 +5,10 @@
 module maze_design(
     input  logic [6:0] tile_column,
     input  logic [6:0] tile_row,
-    // take in the location of the player 
-    input logic [6:0] player_x, 
-    input logic [6:0] player_y, 
+    // take in the location of the player
     output logic       wall,
     output logic       is_start,
-    output logic       is_end,
-    output logic       is_player
+    output logic       is_end
 );
 
 // How many tiles are fitting on the display in each direction
@@ -70,9 +67,6 @@ end
 // are within the map as well
 assign wall = (tile_column < 7'd40) ? line[6'd39 - tile_column[5:0]] : 1'b0;
 assign is_start = (tile_column == start_col) && (tile_row == start_row);
-assign is_end = (tile_column == end_col) && (tile_row == end_row); 
-
-// Trying to display the player 
-assign is_player = (tile_colum == player_y) && (tile_row == player_x); 
+assign is_end = (tile_column == end_col) && (tile_row == end_row);
 
 endmodule

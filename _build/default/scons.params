@@ -1,4 +1,4 @@
-timestamp: "06135254384"
+timestamp: "06141612568"
 fpga_definition {
   arch: ice40
   vendor_part: "ICE40UP5K-SG48"
@@ -23,12 +23,12 @@ environment {
     delete_env_var: "PYTHONPATH"
     delete_env_var: "PYTHONHOME"
     add_env_vars {
-      name: "VIRTUAL_ENV"
-      value: "/Users/kyra/.apio/packages/oss-cad-suite"
-    }
-    add_env_vars {
       name: "VERILATOR_ROOT"
       value: "/Users/kyra/.apio/packages/oss-cad-suite/share/verilator"
+    }
+    add_env_vars {
+      name: "VIRTUAL_ENV"
+      value: "/Users/kyra/.apio/packages/oss-cad-suite"
     }
     pyinstaller_linux_fix: false
   }

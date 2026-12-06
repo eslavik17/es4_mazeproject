@@ -43,14 +43,16 @@ assign tile_row = {1'b0, row[9:tile_shift]};
 // Logic to input into maze design
 logic is_wall, is_start, is_end;
 
+// Is this tile the one the player is on?
+logic is_player;
+assign is_player = (tile_column == player_x) && (tile_row == player_y);
+
 maze_design my_maze( // not sure how to instantiate the module correctly
     .tile_column (tile_column),
     .tile_row (tile_row),
     .wall     (is_wall),
     .is_start (is_start),
-    .is_end  (is_end),
-    .player_x(player_x),
-    .player_y(player_y)
+    .is_end  (is_end)
 );
 
 always_comb begin
