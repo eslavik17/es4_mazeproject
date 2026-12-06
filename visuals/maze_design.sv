@@ -10,7 +10,8 @@ module maze_design(
     input logic [6:0] player_y, 
     output logic       wall,
     output logic       is_start,
-    output logic       is_end
+    output logic       is_end,
+    output logic       is_player
 );
 
 // How many tiles are fitting on the display in each direction
