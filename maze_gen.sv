@@ -17,6 +17,7 @@ localparam logic [5:0] black  = 6'b00_00_00;
 localparam logic [5:0] wall_color   = 6'b00_01_11;   // blue
 localparam logic [5:0] start_color  = 6'b11_11_00;   // yellow
 localparam logic [5:0] end_color   = 6'b11_00_00;   // red
+localparam logic [5:0] player_color = 6'b00_11_00; // green 
 localparam int tile = 1 << tile_shift;
 
 // Calculations needed for circular displays
@@ -61,6 +62,8 @@ always_comb begin
     else if (is_wall) color = wall_color;
     else if (is_start) color = start_color;
     else if (is_end) color = end_color;
+    // display where the player is
+    else if (is_player) color = player_color; 
     // idea to later do else if (player) color = 
     else color = black; 
 end 
