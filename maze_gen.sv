@@ -10,6 +10,8 @@ module maze_gen #(
     input logic valid,
     input logic [9:0] row,
     input logic [9:0] column,
+    input logic [6:0] player_x,
+    input logic [6:0] player_y,
     output logic [5:0] color
 );
 
