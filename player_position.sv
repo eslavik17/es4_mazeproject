@@ -7,12 +7,13 @@ module player_position #(
 	input logic clk,
 	input logic reset,
 	input logic enable,
-	input logic up, down, left, right,
-	output logic [6:0] next_x, next_y,
+        input logic [7:0] key_pressed,
 	output logic [6:0] player_x, player_y,
 	output logic [1:0] direction,
 	output logic win
 );
+
+        logic [6:0] next_x, next_y;
 
 	logic up_prev, down_prev, left_prev, right_prev;
 	logic up_rise, down_rise, left_rise, right_rise;
@@ -22,6 +23,13 @@ module player_position #(
 	logic wall;   // is the place we are moving into a wall?
 	logic is_end; // is the place we are moving into the end?
 	logic start;
+
+        logic up, down, left, right;
+
+        assign up = key_pressed == 8'b00011101;
+        assign down = key_pressed == 8'b00011011;
+        assign left = key_pressed == 8'b00011100;
+        assign right = key_pressed == 8'b00100011;
 
 	assign up_rise = up & ~up_prev;
 	assign down_rise = down & ~down_prev;

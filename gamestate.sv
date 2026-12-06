@@ -23,12 +23,9 @@ module gamestate(
                 /*name: if(key_pressed == 8'b00011100) nextstate = playing; //goes to playing when enter is pressed
                 else nextstate = name;*/
 
-//              playing: if(done && won) nextstate = win;
+                playing: if (won) nextstate = win; else if (key_pressed == 8'h4B) nextstate = lose;
 //              else if(done && ~won) nextstate = lose;
 //              else nextstate = playing;
-
-                playing: if (key_pressed == 8'h1D) nextstate = win; else if (key_pressed == 8'h4B) nextstate = lose; // w or l
-
 
                 win: if (key_pressed != 8'b0) nextstate = title;
                 lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;

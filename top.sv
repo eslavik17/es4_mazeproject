@@ -29,14 +29,33 @@ character_input my_char_input(
         .valid(key_valid)
 );
 
-logic [2:0] curr_screen;
+logic enable = 1'b1;
 
-logic done, won;
+logic [6:0] player_x, player_y;
+
+logic [1:0] direction;
+
+logic reset_player_pos;
+
+logic time_up, won;
+
+player_position player_pos(
+        .clk(clk),
+        .reset(reset_player_pos),
+        .enable(enable),
+        .key_pressed(key_valid ? key_pressed : 8'b0),
+        .player_x(player_x), .player_y(player_y),
+        .direction(direction),
+        .win(won)
+);
+
+logic [2:0] curr_screen;
 
 gamestate game_manager(
         .clk(clk),
         .key_pressed(key_valid ? key_pressed : 8'b0),
-        .done(done), .won(won),
+        .done(done),
+        .won(won),
         .reset(reset),
         .curr_state(curr_screen)
 );
@@ -91,8 +110,8 @@ maze_gen #(.tile_shift(4)) pat (
     .row (row_top),
     .column (col_top),
     .color (maze_rgb), // previously was rgb_top
-    .player_x(0),
-    .player_y(0)
+    .player_x(player_x),
+    .player_y(player_y)
 );
 
 // Instance to generate the start screen
@@ -129,9 +148,11 @@ end
 // Set color ouput signal to start screen display unless the show_start
 // logic changes to 0. 
 // may need to eventually encode the screens with multiple bits 
-// assign rgb_top = show_start ? start_rgb: maze_rgb; 
+// assign rgb_top = show_start ? start_rgb: maze_rgb;
 
 always_comb begin
+        reset_player_pos = 1'b1;
+        reset_player_pos = (curr_screen != 3'b010);
         unfinished_screen = 1'b0;
         rgb_top = 6'b000000;
         case (curr_screen)
