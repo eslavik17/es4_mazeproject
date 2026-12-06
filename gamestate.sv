@@ -4,7 +4,9 @@ module gamestate(
   input logic done,
   input logic won,
   input logic reset,
-  output logic [2:0] curr_state);
+  output logic [2:0] curr_state
+);
+
   typedef enum logic [2:0] {start = 3'b000, name = 3'b001, playing = 3'b010, win = 3'b011, lose = 3'b100, leaderboard = 3'b101} statetype;
   statetype state, nextstate;
 

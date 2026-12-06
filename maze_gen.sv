@@ -46,7 +46,9 @@ maze_design my_maze( // not sure how to instantiate the module correctly
     .tile_row (tile_row),
     .wall     (is_wall),
     .is_start (is_start),
-    .is_end  (is_end)
+    .is_end  (is_end),
+    .player_x(player_x),
+    .player_y(player_y)
 );
 
 always_comb begin

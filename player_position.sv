@@ -49,7 +49,9 @@ module player_position #(
 		.tile_row    (next_y),
 		.wall        (wall),
 		.is_start    (start), // We don't use this but have to pass something here
-		.is_end      (is_end)
+		.is_end      (is_end),
+                .player_x(player_x),
+                .player_y(player_y)
 	);
 
 	always_ff @(posedge clk) begin
