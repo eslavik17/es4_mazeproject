@@ -11,7 +11,8 @@ module top(
     output logic [1:0] blue,
     output logic hsync_top,
     output logic vsync_top,
-    output logic pix_clk // the output clock
+    output logic pix_clk, // the output clock
+    output logic unfinished_screen
 );
 
 // Get the key pressed from the keyboard
@@ -28,13 +29,26 @@ character_input my_char_input(
         .valid(key_valid)
 );
 
+// character updates one clock after valid, so delay valid to match
+logic key_valid_d;
+always_ff @(posedge clk) key_valid_d <= key_valid;
+
+// Skip key releases: F0 is followed by the released key's code
+logic release_next;
+always_ff @(posedge clk)
+        if (key_valid_d) release_next <= (key_pressed == 8'hF0);
+
+// One clock pulse per real key press
+logic key_press;
+assign key_press = key_valid_d && (key_pressed != 8'hF0) && !release_next;
+
 logic [2:0] curr_screen;
 
 logic done, won;
 
-gamestate gamemanager(
+gamestate game_manager(
         .clk(clk),
-        .key_pressed(key_pressed),
+        .key_pressed(key_press ? key_pressed : 8'b0),
         .done(done), .won(won),
         .reset(reset),
         .curr_state(curr_screen)
@@ -58,7 +72,7 @@ logic pll_locked;
 logic clock_out; 
 
 // Declaring logic for the different screen displays
-logic [5:0] maze_rgb, start_rgb, lost_rgb;
+logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb;
 // logic show_start = 1'b1; // this makes it start on the start screen
 logic show_lost = 1'b1; // temporarily making this the first on that comes up 
 // for testing purposes
@@ -108,7 +122,15 @@ lost_screen my_lost (
     .y (row_top),
     .active (valid_top),
     .rgb (lost_rgb)
-); 
+);
+
+name_gen my_title (
+        .x(col_top),
+        .y(row_top),
+        .active(valid_top),
+        .rgb(title_rgb)
+
+);
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
 /*
@@ -123,10 +145,19 @@ end
 // assign rgb_top = show_start ? start_rgb: maze_rgb; 
 
 always_comb begin
-
+        unfinished_screen = 1'b0;
+        rgb_top = 6'b000000;
+        case (curr_screen)
+                3'b000: rgb_top = title_rgb; // title
+                3'b001: rgb_top = start_rgb; // start screen
+                3'b010: rgb_top = maze_rgb; // maze
+                3'b011: unfinished_screen = 1'b1;
+                3'b100: rgb_top = lost_rgb;
+                default: rgb_top = title_rgb;
+        endcase
 end
 // assign rgb_top = maze_rgb;
-assign rgb_top = start_rgb;
+// assign rgb_top = title_rgb;
 
 // Move clock forwards
 always_ff @(posedge pix_clk) begin
