@@ -27,7 +27,7 @@ module gamestate(
 //              else if(done && ~won) nextstate = lose;
 //              else nextstate = playing;
 
-                playing: if(key_pressed == 8'b00101001) nextstate = win; else if(key_pressed == 8'b00110010) nextstate = lose;
+                playing: if (key_pressed == 8'h1D) nextstate = win; else if (key_pressed == 8'h4B) nextstate = lose; // w or l
 
 
                 win: if (key_pressed != 8'b0) nextstate = title;

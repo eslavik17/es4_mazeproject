@@ -29,26 +29,13 @@ character_input my_char_input(
         .valid(key_valid)
 );
 
-// character updates one clock after valid, so delay valid to match
-logic key_valid_d;
-always_ff @(posedge clk) key_valid_d <= key_valid;
-
-// Skip key releases: F0 is followed by the released key's code
-logic release_next;
-always_ff @(posedge clk)
-        if (key_valid_d) release_next <= (key_pressed == 8'hF0);
-
-// One clock pulse per real key press
-logic key_press;
-assign key_press = key_valid_d && (key_pressed != 8'hF0) && !release_next;
-
 logic [2:0] curr_screen;
 
 logic done, won;
 
 gamestate game_manager(
         .clk(clk),
-        .key_pressed(key_press ? key_pressed : 8'b0),
+        .key_pressed(key_valid ? key_pressed : 8'b0),
         .done(done), .won(won),
         .reset(reset),
         .curr_state(curr_screen)

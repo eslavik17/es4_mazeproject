@@ -51,13 +51,33 @@ module character_input(
                         // Increment bit count
                         else bit_count <= bit_count + 1'b1;
                 end
-                if (valid) character <= bit_stream[8:1];
         end
 
         // Step 3: Verify (still haven't done)
 
-        assign valid = done && (bit_stream[0] == 1'b0) &&
-                          (bit_stream[10] == 1'b1) &&
-                          (^bit_stream[9:1] == 1'b1);
+        logic frame_ok;
+        assign frame_ok = done && (bit_stream[0] == 1'b0) &&
+                        (bit_stream[10] == 1'b1) &&
+                        (^bit_stream[9:1] == 1'b1);
+
+        logic release_next;
+
+        always_ff @(posedge game_clk) begin
+                valid <= 1'b0;
+                if (reset) begin
+                        release_next <= 1'b0;
+                        character <= 8'b0;
+                end
+                else if (frame_ok) begin
+                if (bit_stream[8:1] == 8'hF0) // this code says the next is a release
+                        release_next <= 1'b1;
+                else if (release_next)
+                        release_next <= 1'b0;      // skip the released key
+                else begin
+                        character <= bit_stream[8:1];
+                        valid <= 1'b1;
+                end
+        end
+        end
 
 endmodule
