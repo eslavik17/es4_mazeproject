@@ -12,6 +12,7 @@ set_io blue[1] 27
 set_io blue[0] 26
 
 # connect 12M to other pin
+# use a wire to connect the pins of the 12M and 19
 set_io clk 19
 set_io pix_clk 20
 
