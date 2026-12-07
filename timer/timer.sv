@@ -39,12 +39,12 @@ logic [6:0] num;
 logic [6:0] next;
 
 always_ff @(posedge second) begin
-        if (reset) num <= 7'd90;
+        if (reset) num <= 7'd60;
         else if (~is_paused) num <= next;
 end
 
 always_comb begin
-        next = (num == 0) ? 90 : num - 1'b1;
+        next = (num == 0) ? 7'd60 : num - 1'b1;
 end
 
 dddd my_dddd(.num(num), .ones_digit(ones_digit), .tens_digit(tens_digit));
