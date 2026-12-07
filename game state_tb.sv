@@ -4,19 +4,20 @@ module gamestate_tb;
 
     logic clk;
     logic [7:0] key_pressed;
-    logic time_up;
+    logic time_left;
     logic won;
     logic reset;
     logic [2:0] curr_state;
-
+    logic [7:0] score;
     // Instantiate the device under test (DUT)
     gamestate dut (
         .clk(clk),
         .key_pressed(key_pressed),
-        .time_up(time_up),
+        .time_left(timetime_left_up),
         .won(won),
         .reset(reset),
-        .curr_state(curr_state)
+        .curr_state(curr_state),
+        .score(score)
     );
 
     // Generate a clock with a period of 10 ns

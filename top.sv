@@ -39,8 +39,6 @@ logic [1:0] direction;
 
 logic reset_player_pos, won, reset_timer, is_timer_paused;
 
-logic time_up = (time_left == 7'b0);
-
 logic [6:0] time_left;
 
 timer countdown(
@@ -64,13 +62,16 @@ player_position player_pos(
 
 logic [2:0] curr_screen;
 
+logic [6:0] score;
+
 gamestate game_manager(
         .clk(clk),
         .key_pressed(key_valid ? key_pressed : 8'b0),
-        .time_up(time_up),
+        .time_left(time_left),
         .won(won),
         .reset(reset),
-        .curr_state(curr_screen)
+        .curr_state(curr_screen),
+        .score(score)
 );
 
 // rgb define
