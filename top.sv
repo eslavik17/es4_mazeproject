@@ -39,6 +39,16 @@ logic reset_player_pos;
 
 logic time_up, won;
 
+logic tens_digit_on, ones_digit_on;
+
+logic [6:0] segments;
+
+timer countdown(
+        .tens_digit_on(tens_digit_on),
+        .ones_digit_on(ones_digit_on),
+        .segments(segments)
+);
+
 player_position player_pos(
         .clk(clk),
         .reset(reset_player_pos),

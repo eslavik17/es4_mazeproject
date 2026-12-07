@@ -17,8 +17,17 @@ set_io clk 19
 set_io pix_clk 20
 
 # ps2 keyboard inputs
-set_io -pullup yes ps2_clk 38
-set_io -pullup yes ps2_data 28
+set_io -pullup yes ps2_clk 38 # need to change this
+set_io -pullup yes ps2_data 28 # need to change this
 
-# temporary for testing
-set_io unfinished_screen 2
+# seven segment timer pins
+set_io segments[0] 28
+set_io segments[1] 38
+set_io segments[2] 42
+set_io segments[3] 36
+set_io segments[4] 43
+set_io segments[5] 34
+set_io segments[6] 37
+
+set_io tens_digit_on 46
+set_io ones_digit_on 2
