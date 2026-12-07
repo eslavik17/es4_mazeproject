@@ -1,7 +1,9 @@
 module timer(
+        input logic reset, is_paused,
         output logic tens_digit_on,
         output logic ones_digit_on,
-        output logic [6:0] segments
+        output logic [6:0] segments,
+        output logic [6:0] time_left
 );
 
 logic clk;
@@ -37,7 +39,8 @@ logic [6:0] num;
 logic [6:0] next;
 
 always_ff @(posedge second) begin
-        num <= next;
+        if (reset) num <= 7'd90;
+        else if (~is_paused) num <= next;
 end
 
 always_comb begin
@@ -48,5 +51,6 @@ dddd my_dddd(.num(num), .ones_digit(ones_digit), .tens_digit(tens_digit));
 
 sevenseg ssd(.D(ones_digit_on ? ones_digit : tens_digit), .S(segments));
 
+assign time_left = num;
 
 endmodule

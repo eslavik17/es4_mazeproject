@@ -37,14 +37,19 @@ logic [6:0] player_x, player_y;
 
 logic [1:0] direction;
 
-logic reset_player_pos;
+logic reset_player_pos, won, reset_timer, is_timer_paused;
 
-logic time_up, won;
+logic time_up = time_left == 7'b0;
+
+logic [6:0] time_left;
 
 timer countdown(
+        .reset(reset_timer),
+        .is_paused(is_timer_paused),
         .tens_digit_on(tens_digit_on),
         .ones_digit_on(ones_digit_on),
-        .segments(segments)
+        .segments(segments),
+        .time_left(time_left)
 );
 
 player_position player_pos(
@@ -161,11 +166,17 @@ end
 always_comb begin
         reset_player_pos = 1'b1;
         reset_player_pos = (curr_screen != 3'b010);
+        reset_timer = 1'b1;
+        is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
         case (curr_screen)
                 3'b000: rgb_top = title_rgb; // title
                 3'b001: rgb_top = start_rgb; // start screen
-                3'b010: rgb_top = maze_rgb; // maze
+                3'b010: begin
+                        rgb_top = maze_rgb; // maze
+                        reset_timer = 1'b0;
+                        is_timer_paused = 1'b0;
+                end
                 // 3'b011: 
                 3'b100: rgb_top = lost_rgb;
                 default: rgb_top = title_rgb;

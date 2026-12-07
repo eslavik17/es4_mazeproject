@@ -12,7 +12,7 @@ logic [13:0] tensplace;
 assign ones_digit = 4'(num % 4'd10); // Low digit result is 4 bit unsigned
 
 // Multiply by 102. Intermediate term is 14 bit unsigned
-assign tensplace = num * 7'd102;
+assign tensplace = num * 7'd103;
 
 // Divide by 1024 (2^10). High digit result is 4 bit unsigned
 assign tens_digit = tensplace[13:10];
