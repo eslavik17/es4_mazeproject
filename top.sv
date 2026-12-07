@@ -11,8 +11,7 @@ module top(
     output logic [1:0] blue,
     output logic hsync_top,
     output logic vsync_top,
-    output logic pix_clk, // the output clock
-    output logic unfinished_screen
+    output logic pix_clk // the output clock
 );
 
 // Get the key pressed from the keyboard
@@ -64,7 +63,7 @@ logic [2:0] curr_screen;
 gamestate game_manager(
         .clk(clk),
         .key_pressed(key_valid ? key_pressed : 8'b0),
-        .done(done),
+        .time_up(time_up),
         .won(won),
         .reset(reset),
         .curr_state(curr_screen)
@@ -163,13 +162,12 @@ end
 always_comb begin
         reset_player_pos = 1'b1;
         reset_player_pos = (curr_screen != 3'b010);
-        unfinished_screen = 1'b0;
         rgb_top = 6'b000000;
         case (curr_screen)
                 3'b000: rgb_top = title_rgb; // title
                 3'b001: rgb_top = start_rgb; // start screen
                 3'b010: rgb_top = maze_rgb; // maze
-                3'b011: unfinished_screen = 1'b1;
+                // 3'b011: 
                 3'b100: rgb_top = lost_rgb;
                 default: rgb_top = title_rgb;
         endcase

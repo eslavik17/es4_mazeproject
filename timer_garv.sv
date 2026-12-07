@@ -1,4 +1,4 @@
-module timer #(
+module timer_garv #(
 	parameter CLK_FREQ = 12_000_000,
 	parameter [6:0] START_SECONDS = 7'd90
 ) (

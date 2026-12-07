@@ -4,7 +4,7 @@ module gamestate_tb;
 
     logic clk;
     logic [7:0] key_pressed;
-    logic done;
+    logic time_up;
     logic won;
     logic reset;
     logic [2:0] curr_state;
@@ -13,7 +13,7 @@ module gamestate_tb;
     gamestate dut (
         .clk(clk),
         .key_pressed(key_pressed),
-        .done(done),
+        .time_up(time_up),
         .won(won),
         .reset(reset),
         .curr_state(curr_state)

@@ -15,7 +15,7 @@ module name_gen (
     logic [1:0]   pix;
 
     assign col = x[9:3];         // 0..79
-    assign row = y[9:3];         // 0..59
+    assign row = y[8:3];         // 0..59
 
     name_map rom (.row(row), .bits(row_bits));
 

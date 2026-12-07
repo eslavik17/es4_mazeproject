@@ -21,13 +21,13 @@ set_io -pullup yes ps2_clk 38 # need to change this
 set_io -pullup yes ps2_data 28 # need to change this
 
 # seven segment timer pins
-set_io segments[0] 28
-set_io segments[1] 38
-set_io segments[2] 42
-set_io segments[3] 36
-set_io segments[4] 43
-set_io segments[5] 34
-set_io segments[6] 37
+set_io segments[0] 2
+set_io segments[1] 46
+set_io segments[2] 47
+set_io segments[3] 48
+set_io segments[4] 3
+set_io segments[5] 4
+set_io segments[6] 44
 
-set_io tens_digit_on 46
-set_io ones_digit_on 2
+set_io tens_digit_on 42
+set_io ones_digit_on 36

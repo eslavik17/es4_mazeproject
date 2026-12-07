@@ -1,7 +1,7 @@
 module gamestate(
   input logic clk,
   input logic [7:0] key_pressed,
-  input logic done,
+  input logic time_up,
   input logic won,
   input logic reset,
   output logic [2:0] curr_state
