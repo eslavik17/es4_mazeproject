@@ -44,7 +44,7 @@ always_ff @(posedge second) begin
 end
 
 always_comb begin
-        next = (num == 0) ? 7'd60 : num - 1'b1;
+        next = (num == 0) ? 7'd0 : num - 1'b1;
 end
 
 dddd my_dddd(.num(num), .ones_digit(ones_digit), .tens_digit(tens_digit));
