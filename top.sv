@@ -11,7 +11,10 @@ module top(
     output logic [1:0] blue,
     output logic hsync_top,
     output logic vsync_top,
-    output logic pix_clk // the output clock
+    output logic pix_clk, // the output clock
+    output logic tens_digit_on,
+    output logic ones_digit_on,
+    output logic [6:0] segments
 );
 
 // Get the key pressed from the keyboard
@@ -37,10 +40,6 @@ logic [1:0] direction;
 logic reset_player_pos;
 
 logic time_up, won;
-
-logic tens_digit_on, ones_digit_on;
-
-logic [6:0] segments;
 
 timer countdown(
         .tens_digit_on(tens_digit_on),
