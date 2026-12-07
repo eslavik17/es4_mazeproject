@@ -24,8 +24,6 @@ module gamestate(
                 else nextstate = name;*/
 
                 playing: if (won) nextstate = win; else if (time_up) nextstate = lose;
-//              else if(done && ~won) nextstate = lose;
-//              else nextstate = playing;
 
                 win: if (key_pressed != 8'b0) nextstate = title;
                 lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;

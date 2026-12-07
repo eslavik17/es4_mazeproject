@@ -39,7 +39,7 @@ logic [1:0] direction;
 
 logic reset_player_pos, won, reset_timer, is_timer_paused;
 
-logic time_up = time_left == 7'b0;
+logic time_up = (time_left == 7'b0);
 
 logic [6:0] time_left;
 
@@ -182,8 +182,6 @@ always_comb begin
                 default: rgb_top = title_rgb;
         endcase
 end
-// assign rgb_top = maze_rgb;
-// assign rgb_top = title_rgb;
 
 // Move clock forwards
 always_ff @(posedge pix_clk) begin
