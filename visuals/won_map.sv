@@ -62,22 +62,22 @@ module won_map (
             6'd24: bits = encode_row(".G....................................................G.");
             6'd25: bits = encode_row(".G....................................................G.");
             6'd26: bits = encode_row(".G....................................................G.");
-            6'd27: bits = encode_row(".G......................................GGGGGGGGGGGGG.G.");
-            6'd28: bits = encode_row(".G......................................GGG..GGGG..GG.G.");
-            6'd29: bits = encode_row(".G......................................GG.GG.GG.GG.G.G.");
-            6'd30: bits = encode_row(".G......................................GGGGGGGGGGGGG.G.");
-            6'd31: bits = encode_row(".G......................................GG...GG...GGG.G.");
-            6'd32: bits = encode_row(".G......................................GG...GG...GGG.G.");
-            6'd33: bits = encode_row(".G......................................GG...GG...GGG.G.");
-            6'd34: bits = encode_row(".G.WWW.WWW.WW.WW.WW.BB.BBB.BBB.BB.BBB...GG...GG...GGG.G.");
-            6'd35: bits = encode_row(".G.W.W.W.W.W..W..W..B..B.B.B.B.B..B.....GGGGGGGGGGGGG.G.");
-            6'd36: bits = encode_row(".G.WWW.WWW.WW.WW.WW.BB.BBB.BBB.B..BB....GGGG.GGGGG.GG.G.");
-            6'd37: bits = encode_row(".G.W...WW..W...W..W..B.B...B.B.B..B.....GGGG.......GG.G.");
-            6'd38: bits = encode_row(".G.W...W.W.WW.WW.WW.BB.B...B.B.BB.BBB...GGGGGGGGGGGGG.G.");
+            6'd27: bits = encode_row(".G.......................................GGGGGGGGGGGG.G.");
+            6'd28: bits = encode_row(".G.......................................GG..GGGG..GG.G.");
+            6'd29: bits = encode_row(".G.......................................G.GG.GG.GG.G.G.");
+            6'd30: bits = encode_row(".G.......................................GGGGGGGGGGGG.G.");
+            6'd31: bits = encode_row(".G.......................................GG..GGGG..GG.G.");
+            6'd32: bits = encode_row(".G.......................................G....GG....G.G.");
+            6'd33: bits = encode_row(".G.......................................G....GG....G.G.");
+            6'd34: bits = encode_row(".G.WWW.WWW.WW.WW.WW.BB.BBB.BBB.BB.BBB....G.GG.GG.GG.G.G.");
+            6'd35: bits = encode_row(".G.W.W.W.W.W..W..W..B..B.B.B.B.B..B......GGGGGGGGGGGG.G.");
+            6'd36: bits = encode_row(".G.WWW.WWW.WW.WW.WW.BB.BBB.BBB.B..BB.....GGG.GGGGG.GG.G.");
+            6'd37: bits = encode_row(".G.W...WW..W...W..W..B.B...B.B.B..B......GGG.......GG.G.");
+            6'd38: bits = encode_row(".G.W...W.W.WW.WW.WW.BB.B...B.B.BB.BBB....GGGGGGGGGGGG.G.");
             6'd39: bits = encode_row(".G....................................................G.");
             6'd40: bits = encode_row(".GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.");
             6'd41: bits = encode_row("........................................................");
-            default: bits = 112'd0;
+            default: bits = 112'd0; // Anything out of range
         endcase
     end
 endmodule
