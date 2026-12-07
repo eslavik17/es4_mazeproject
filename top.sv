@@ -92,7 +92,7 @@ logic pll_locked;
 logic clock_out; 
 
 // Declaring logic for the different screen displays
-logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb;
+logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb, won_rgb;
 // logic show_start = 1'b1; // this makes it start on the start screen
 logic show_lost = 1'b1; // temporarily making this the first on that comes up 
 // for testing purposes
@@ -149,8 +149,24 @@ name_gen my_title (
         .y(row_top),
         .active(valid_top),
         .rgb(title_rgb)
-
 );
+
+won_screen my_won (
+        .x(col_top),
+        .y(row_top),
+        .active(valid_top),
+        .rgb(won_rgb)
+);
+
+logic score_on;
+
+score_text my_score(
+        .x(col_top),
+        .y(row_top),
+        .score(score),
+        .on(score_on)
+);
+
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
 /*
@@ -178,7 +194,7 @@ always_comb begin
                         reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
-                // 3'b011: 
+                3'b011: begin rgb_top = score_on ? 6'b111111 : won_rgb; end
                 3'b100: rgb_top = lost_rgb;
                 default: rgb_top = title_rgb;
         endcase

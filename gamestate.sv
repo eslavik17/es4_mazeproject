@@ -26,7 +26,7 @@ module gamestate(
 
                         playing: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
 
-                        win: if (key_pressed != 8'b0) nextstate = title;
+                        win: if (key_pressed == 8'b00101001) nextstate = title;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
                         /*leaderboard: if (key_pressed != 8'b0) nextstate = start;
                         else nextstate = leaderboard;*/
@@ -37,7 +37,7 @@ module gamestate(
         always_ff @(posedge clk, posedge reset) begin
                 if (reset)                       score <= 7'b0;
                 else if (state == start)         score <= 7'b0;      // clear for a new game
-                else if (state == playing && won) score <= time_left; // capture on win
+                else if (state == playing && won) score <= 7'd60 - time_left; // capture on win
         end
 
         assign curr_state = state;
