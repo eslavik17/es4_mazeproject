@@ -177,6 +177,29 @@ score_text my_score (
         .on(score_on)
 );
 
+logic [3:0] name_len;
+logic [7:0][6:0] player_name;
+logic is_name_done;
+
+get_name #(.MAX_LEN(8)) nametag (
+        .clk(clk2),
+        .reset(reset),
+        .key(key_pressed),
+        .key_valid(key_valid),
+        .len(name_len),
+        .done(is_name_done),
+        .name(player_name)
+);
+
+logic name_on;
+
+text_display #(.corner_x(1), .corner_y(1), .num_chars(8)) my_name (
+        .x(col_top),
+        .y(row_top),
+        .text(player_name),
+        .on(name_on)
+);
+
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
 /*

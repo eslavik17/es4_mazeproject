@@ -1,23 +1,23 @@
-module get_name #( parameter int MAX_LEN = 8 )(
+module get_name #( parameter logic [3:0] MAX_LEN = 8 )(
 	input logic clk,
         input logic reset,
 	input logic [7:0] key,
         input logic key_valid,
-	output logic [0:MAX_LEN-1][7:0] name, // MAX_LEN chars, each is 8 bits
+	output logic [MAX_LEN-1:0][6:0] name, // MAX_LEN chars, each is 8 bits
         output logic [3:0] len, // How many characters are in the name
         output logic done
 );
 
 always_ff @(posedge clk) begin
         if (reset) begin
-                name <= { MAX_LEN{8'h20} }; // fill with spaces
+                name <= { MAX_LEN{7'b0100000} }; // fill with spaces
                 len  <= '0;
                 done <= 1'b0;
         end
-        else if (key_valid && len < MAX_LEN) begin
+        else if (key_valid && (len < MAX_LEN)) begin
                 if (key == 8'h7f) begin // Case 1: delete key is pressed
                         if (len > 0) begin // Only delete a char if there is one
-                                name[len - 1] <= 8'h20;
+                                name[len - 1] <= 7'h20;
                                 len <= len - 1'b1;
                         end
                 end
@@ -27,8 +27,7 @@ always_ff @(posedge clk) begin
                         end
                 end
                 else if (key >= 8'h61 && key <= 8'h7a) begin // Case 3: a valid key is pressed
-                        // Change lowercase to uppercase
-                        name[len] <= key;
+                        name[len] <= key[6:0];
                         len <= len + 1'b1;
                 end
         end
