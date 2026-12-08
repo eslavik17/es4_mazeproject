@@ -20,12 +20,12 @@ module gamestate(
                 nextstate = state;
                 case(state)
                         title: if (key_pressed != 8'b0) nextstate = start;
-                        start: if (key_pressed == 8'b00101001) nextstate = playing; 
-                        name: if(key_pressed == 8'b00011100) nextstate = playing;
+                        start: if (key_pressed == 8'b00101001) nextstate = name; 
+                        name: if(key_pressed == 8'b01011010) nextstate = playing;
 
                         playing: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
 
-                        win: if (key_pressed == 8'b00101001) nextstate = title;
+                  win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
                         leaderboard: if (key_pressed != 8'b0) nextstate = start;
                         default: nextstate = title;
