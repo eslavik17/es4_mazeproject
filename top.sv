@@ -78,9 +78,9 @@ gamestate game_manager(
 logic [5:0] rgb_top; 
 
 // Specifying the three colors
-assign red   = rgb_top[5:4];
-assign green = rgb_top[3:2];
-assign blue  = rgb_top[1:0];
+// assign red   = rgb_top[5:4];
+// assign green = rgb_top[3:2];
+// assign blue  = rgb_top[1:0];
 
 // Creating an instance of the vga module 
 logic hsync_c, vsync_c, valid_top;
@@ -160,7 +160,7 @@ won_screen my_won (
 
 logic score_on;
 
-score_text my_score(
+score_text my_score (
         .x(col_top),
         .y(row_top),
         .score(score),
@@ -201,9 +201,10 @@ always_comb begin
 end
 
 // Move clock forwards
-always_ff @(posedge pix_clk) begin
+always_ff @(posedge clk2) begin
     hsync_top <= hsync_c;
     vsync_top <= vsync_c; 
+    {red, green, blue} <= rgb_top;
 end
 
 endmodule
