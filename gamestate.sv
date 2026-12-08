@@ -8,7 +8,7 @@ module gamestate(
   output logic [6:0] score
 );
 
-        typedef enum logic [2:0] {title = 3'b000, start = 3'b001, /*name = 3'b001,*/ playing = 3'b010, win = 3'b011, lose = 3'b100/*, leaderboard = 3'b101*/} statetype;
+  typedef enum logic [2:0] {title = 3'b000, start = 3'b001, name = 3'b010, playing = 3'b011, win = 3'b100, lose = 3'b101, leaderboard = 3'b110} statetype;
         statetype state, nextstate;
 
         always_ff@(posedge clk, posedge reset) begin
@@ -21,15 +21,13 @@ module gamestate(
                 case(state)
                         title: if (key_pressed != 8'b0) nextstate = start;
                         start: if (key_pressed == 8'b00101001) nextstate = playing; 
-                        /*name: if(key_pressed == 8'b00011100) nextstate = playing; //goes to playing when enter is pressed
-                        else nextstate = name;*/
+                        name: if(key_pressed == 8'b00011100) nextstate = playing;
 
                         playing: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
 
                         win: if (key_pressed == 8'b00101001) nextstate = title;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
-                        /*leaderboard: if (key_pressed != 8'b0) nextstate = start;
-                        else nextstate = leaderboard;*/
+                        leaderboard: if (key_pressed != 8'b0) nextstate = start;
                         default: nextstate = title;
                         endcase
         end
