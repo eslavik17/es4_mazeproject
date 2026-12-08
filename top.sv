@@ -170,6 +170,7 @@ leaderboard_screen my_leaderboard(
 logic score_on;
 
 score_text my_score (
+        .clk(clk2),
         .x(col_top),
         .y(row_top),
         .score(score),
