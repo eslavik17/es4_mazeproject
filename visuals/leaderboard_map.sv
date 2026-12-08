@@ -24,7 +24,7 @@ module leaderboard_map (
         end
     endfunction
 
-  alway_comb begin
+  always_comb begin
     case (row)
             6'd0:  bits = encode_row("........................................................");
             6'd1:  bits = encode_row(".GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.");

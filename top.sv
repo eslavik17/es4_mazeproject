@@ -74,15 +74,10 @@ gamestate game_manager(
         .score(score)
 );
 
-// rgb define
-logic [5:0] rgb_top; 
+// the source of truth for the colors displayed at the current pixel
+logic [5:0] rgb_top;
 
-// Specifying the three colors
-// assign red   = rgb_top[5:4];
-// assign green = rgb_top[3:2];
-// assign blue  = rgb_top[1:0];
-
-// Creating an instance of the vga module 
+// Creating an instance of the vga module
 logic hsync_c, vsync_c, valid_top;
 logic [9:0] row_top, col_top;
 

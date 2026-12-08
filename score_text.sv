@@ -23,8 +23,8 @@ module score_text #(
         
         always_comb begin
                 case (dx[7:6]) // each digit is 32 px wide, so divide by 32 to get which digit
-                        2'd0:    ch = 7'd48 + tens; // the ascii code of the digit
-                        2'd1:    ch = 7'd48 + ones;
+                        2'd0:    ch = 7'd48 + 7'(tens); // the ascii code of the digit
+                        2'd1:    ch = 7'd48 + 7'(ones);
                         default: ch = 7'd115; // the ascii code of s
                 endcase
         end
