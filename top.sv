@@ -215,7 +215,7 @@ end
 
 always_comb begin
         reset_player_pos = 1'b1;
-        reset_player_pos = (curr_screen != 3'b010);
+        reset_player_pos = (curr_screen != 3'b011);
         reset_timer = 1'b1;
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
