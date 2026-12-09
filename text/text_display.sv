@@ -3,6 +3,7 @@ module text_display #(
         parameter logic [9:0] corner_y = 10'd0,
         parameter logic [3:0] num_chars = 4'd3 // the number of characters in the text, defaults to 3
 ) (
+        input logic clk,
         input logic [9:0] x, y, // the indices of the current pixel
         input logic [num_chars - 1:0][6:0] text, // The ASCII text to display, num_chars characters long
         output logic on // 1 = draw a text pixel here
@@ -22,12 +23,20 @@ module text_display #(
         logic [2:0] char_idx;
         assign char_idx = dx[8:6];
 
-        logic [6:0] ascii_char; // the ascii code of the character being drawn at the current pixel
-        assign ascii_char = text[num_chars - 1 - char_idx];
-        
-        logic [15:0] bits;
-        font_rom font(.ch(ascii_char), .row(dy[5:2]), .bits(bits));
+        logic [6:0]  char_to_draw;
+        logic [3:0]  glyph_row;
+        logic [15:0] font_output;
+        logic [15:0] glyph_bits;
 
-        assign on = in_box && bits[4'd15 - dx[5:2]];
+        always_ff @(posedge clk) begin
+                char_to_draw <= text[num_chars - 1 - char_idx];
+                glyph_row <= dy[5:2];
+                glyph_bits <= font_output;
+        end
+
+        
+        font_rom font(.ch(char_to_draw), .row(glyph_row), .bits(font_output));
+
+        assign on = in_box && glyph_bits[4'd15 - dx[5:2]];
 
 endmodule
