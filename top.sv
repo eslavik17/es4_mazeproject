@@ -23,7 +23,7 @@ logic [7:0] key_pressed;
 logic key_valid;
 
 character_input my_char_input(
-        .game_clk(clk),
+        .game_clk(clk2),
         .reset(reset),
         .ps2_clk(ps2_clk),
         .ps2_data(ps2_data),
@@ -51,7 +51,7 @@ timer countdown(
 );
 
 player_position player_pos(
-        .clk(clk),
+        .clk(clk2),
         .reset(reset_player_pos),
         .enable(enable),
         .key_pressed(key_valid ? key_pressed : 8'b0),
@@ -65,7 +65,7 @@ logic [2:0] curr_screen;
 logic [6:0] score;
 
 gamestate game_manager(
-        .clk(clk),
+        .clk(clk2),
         .key_pressed(key_valid ? key_pressed : 8'b0),
         .time_left(time_left),
         .won(won),
@@ -183,10 +183,10 @@ logic [7:0][6:0] hardcoded_name = { 7'd107, 7'd121, 7'd114, 7'd97, 7'd32, 7'd32,
 logic is_name_done;
 
 get_name #(.MAX_LEN(8)) nametag (
-        .clk(clk),
+        .clk(clk2),
         .reset(curr_screen == 3'b001),
         .key_scan_code(key_pressed),
-        .key_valid(key_valid),
+        .key_valid(key_valid && curr_screen == 3'b010),
         .len(name_len),
         .done(is_name_done),
         .name(player_name)

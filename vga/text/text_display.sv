@@ -34,9 +34,21 @@ module text_display #(
                 glyph_bits <= font_output;
         end
 
-        
         font_rom font(.ch(char_to_draw), .row(glyph_row), .bits(font_output));
 
-        assign on = in_box && glyph_bits[4'd15 - dx[5:2]];
+        // assign on = in_box && glyph_bits[4'd15 - dx[5:2]];
+
+                // Delay position info 2 clocks to match glyph_bits
+        logic [3:0] col_d1, col_d2;
+        logic       in_box_d1, in_box_d2;
+
+        always_ff @(posedge clk) begin
+                col_d1    <= dx[5:2];
+                col_d2    <= col_d1;
+                in_box_d1 <= in_box;
+                in_box_d2 <= in_box_d1;
+        end
+
+        assign on = in_box_d2 && glyph_bits[4'd15 - col_d2];
 
 endmodule
