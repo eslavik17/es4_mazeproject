@@ -10,7 +10,7 @@ module get_name_tb;
         get_name dut(
                 .clk(clk),
                 .reset(reset),
-                .key(key),
+                .key_scan_code(key),
                 .key_valid(key_valid),
                 .name(name),
                 .len(len),

@@ -69,15 +69,15 @@ module character_input(
                         character <= 8'b0;
                 end
                 else if (frame_ok) begin
-                if (bit_stream[8:1] == 8'hF0) // this code says the next is a release
-                        release_next <= 1'b1;
-                else if (release_next)
-                        release_next <= 1'b0;      // skip the released key
-                else begin
-                        character <= bit_stream[8:1];
-                        valid <= 1'b1;
+                        if (bit_stream[8:1] == 8'hF0) // this code says the next is a release
+                                release_next <= 1'b1;
+                        else if (release_next)
+                                release_next <= 1'b0;      // skip the released key
+                        else begin
+                                character <= bit_stream[8:1];
+                                valid <= 1'b1;
+                        end
                 end
-        end
         end
 
 endmodule

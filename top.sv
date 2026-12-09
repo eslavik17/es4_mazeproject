@@ -179,12 +179,13 @@ score_text my_score (
 
 logic [3:0] name_len;
 logic [7:0][6:0] player_name;
+logic [7:0][6:0] hardcoded_name = { 7'd107, 7'd121, 7'd114, 7'd97, 7'd32, 7'd32, 7'd32, 7'd32 };
 logic is_name_done;
 
 get_name #(.MAX_LEN(8)) nametag (
-        .clk(clk2),
-        .reset(reset),
-        .key(key_pressed),
+        .clk(clk),
+        .reset(curr_screen == 3'b001),
+        .key_scan_code(key_pressed),
         .key_valid(key_valid),
         .len(name_len),
         .done(is_name_done),
@@ -193,7 +194,7 @@ get_name #(.MAX_LEN(8)) nametag (
 
 logic name_on;
 
-text_display #(.corner_x(1), .corner_y(1), .num_chars(8)) my_name (
+text_display #(.corner_x(60), .corner_y(330), .num_chars(8)) my_name (
         .clk(clk2),
         .x(col_top),
         .y(row_top),
@@ -223,7 +224,9 @@ always_comb begin
         case (curr_screen)
                 3'b000: rgb_top = title_rgb; // title
                 3'b001: rgb_top = start_rgb; // start screen
-                3'b010: rgb_top = name_rgb; // get_name screen
+                3'b010: begin
+                        rgb_top = name_on ? 6'b111111 : name_rgb; // get_name screen
+                end
                 3'b011: begin
                         rgb_top = maze_rgb; // maze
                         reset_timer = 1'b0;
