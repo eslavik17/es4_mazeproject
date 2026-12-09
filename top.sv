@@ -182,7 +182,6 @@ score_text my_score (
 // Get the name from the user based on their key presses
 logic [3:0] name_len;
 logic [7:0][6:0] player_name;
-logic [7:0][6:0] hardcoded_name = { 7'd107, 7'd121, 7'd114, 7'd97, 7'd32, 7'd32, 7'd32, 7'd32 };
 logic is_name_done;
 
 get_name #(.MAX_LEN(8)) nametag (
@@ -261,11 +260,5 @@ always_ff @(posedge clk2) begin
         vsync_top <= vsync_c; 
         {red, green, blue} <= rgb_top;
 end
-
-// // Move clock forwards
-// always_ff @(posedge clk2) begin
-    
-
-// end
 
 endmodule
