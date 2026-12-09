@@ -27,7 +27,7 @@ module gamestate(
 
                   win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
-                        leaderboard: if (key_pressed != 8'b0) nextstate = start;
+                        leaderboard: if (key_pressed != 8'b0) nextstate = title;
                         default: nextstate = title;
                         endcase
         end

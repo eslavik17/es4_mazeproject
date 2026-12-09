@@ -1,5 +1,5 @@
 module leaderboard #(
-	parameter ENTRIES = 10,
+	parameter ENTRIES = 5,
 	parameter NAME_LEN = 8
 ) (
 	input logic clk,

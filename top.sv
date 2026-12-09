@@ -160,7 +160,7 @@ get_name_screen my_get_name (
         .rgb(name_rgb)
 );
 
-leaderboard_screen my_leaderboard(
+leaderboard_screen my_leaderboard_screen(
         .x(col_top),
         .y(row_top),
         .active(valid_top),
@@ -202,6 +202,239 @@ text_display #(.corner_x(60), .corner_y(330), .num_chars(8)) my_name (
         .text(player_name),
         .on(name_on)
 );
+
+logic save_score;
+logic leaderboard_busy, leaderboard_done;
+
+logic [3:0] read_index;
+logic [0:7][7:0] read_name;
+logic [6:0] read_time;
+
+logic [0:7][7:0] leaderboard_name;
+logic [7:0][6:0] display_name;
+
+logic [2:0] prev_screen = 3'b000;
+
+// Reset only the leaderboard at startup
+logic leaderboard_reset = 1'b1;
+logic [3:0] lb_reset_count = 4'd0;
+
+always_ff @(posedge clk) begin
+    if (lb_reset_count == 4'd15)
+        leaderboard_reset <= 1'b0;
+    else
+        lb_reset_count <= lb_reset_count + 1'b1;
+end
+
+// Save once when entering the win screen
+always_ff @(posedge clk) begin
+    if (leaderboard_reset)
+        prev_screen <= 3'b000;
+    else
+        prev_screen <= curr_screen;
+end
+
+assign save_score = !leaderboard_reset &&
+                    (curr_screen == 3'b100) &&
+                    (prev_screen != 3'b100);
+
+// Convert 7-bit ASCII to 8-bit ASCII for storage
+// Convert 8-bit ASCII back to 7-bit for display
+
+always_comb begin
+    for (int i = 0; i < 8; i = i + 1) begin
+        leaderboard_name[i] = {1'b0, player_name[7-i]};
+        display_name[7-i] = read_name[i][6:0];
+    end
+end
+
+//storage module
+leaderboard #(
+    .ENTRIES(5),
+    .NAME_LEN(8)
+) my_leaderboard (
+    .clk(clk),
+    .reset(leaderboard_reset),
+    .save(test_save),
+    .name(test_name),
+    .time_taken(test_time),
+    .read_index(read_index),
+    .read_name(read_name),
+    .read_time(read_time),
+    .busy(leaderboard_busy),
+    .done(leaderboard_done)
+);
+
+// Each row occupies 55 vertical pixels.
+// Select the stored entry based on VGA position.
+always_comb begin
+    read_index = 4'd15;
+
+    if (row_top >= 10'd99 && row_top < 10'd154)
+        read_index = 4'd0;
+
+    else if (row_top >= 10'd154 && row_top < 10'd209)
+        read_index = 4'd1;
+
+    else if (row_top >= 10'd209 && row_top < 10'd264)
+        read_index = 4'd2;
+
+    else if (row_top >= 10'd264 && row_top < 10'd319)
+        read_index = 4'd3;
+
+    else if (row_top >= 10'd319 && row_top < 10'd374)
+        read_index = 4'd4;
+end
+
+// text_display normally draws 64x64 characters.
+// Doubling the input coordinates makes each
+// character occupy 32x32 physical VGA pixels.
+
+logic [9:0] lb_x, lb_y;
+
+// NEW: LEADERBOARD
+logic [9:0] lb_row_start;
+logic lb_in_row;
+
+always_comb begin
+    lb_row_start = 10'd0;
+    lb_in_row = 1'b1;
+
+    case (read_index)
+        4'd0: lb_row_start = 10'd110;
+        4'd1: lb_row_start = 10'd165;
+        4'd2: lb_row_start = 10'd220;
+        4'd3: lb_row_start = 10'd275;
+        4'd4: lb_row_start = 10'd330;
+        default: lb_in_row = 1'b0;
+    endcase
+end
+
+// MODIFIED: LEADERBOARD
+logic lb_name_on;
+logic lb_score_on;
+logic leaderboard_text_on;
+
+logic [9:0] lb_time_x;
+
+assign lb_time_x = (col_top - 10'd396) << 1;
+
+text_display #(
+    .corner_x(10'd0),
+    .corner_y(10'd0),
+    .num_chars(4'd8)
+) lb_name_renderer (
+    .clk(clk2),
+    .x(lb_x),
+    .y(lb_y),
+    .text(display_name),
+    .on(lb_name_on)
+);
+
+text_display #(
+    .corner_x(10'd0),
+    .corner_y(10'd0),
+    .num_chars(4'd3)
+) lb_time_renderer (
+    .clk(clk2),
+    .x(lb_time_x),
+    .y(lb_y),
+    .text(lb_score_ascii),
+    .on(lb_score_on)
+);
+
+assign leaderboard_text_on =
+    valid_top &&
+    lb_in_row &&
+    (row_top >= lb_row_start) &&
+    (row_top < lb_row_start + 10'd32) &&
+    (
+        (lb_name_on &&
+         col_top >= 10'd88 &&
+         col_top < 10'd344)
+        ||
+        (lb_score_on &&
+         col_top >= 10'd396 &&
+         col_top < 10'd492)
+    );
+
+assign lb_x = (col_top - 10'd88) << 1;
+assign lb_y = (row_top - lb_row_start) << 1;
+
+logic [3:0] lb_ones, lb_tens;
+logic [2:0][6:0] lb_score_ascii;
+
+dddd lb_split (
+    .num(read_time),
+    .ones_digit(lb_ones),
+    .tens_digit(lb_tens)
+);
+
+always_comb begin
+    if (read_time == 7'h7F)
+        lb_score_ascii = {7'd45, 7'd45, 7'd32};
+    else
+        lb_score_ascii = {
+            7'd48 + 7'(lb_tens),
+            7'd48 + 7'(lb_ones),
+            7'd115
+        };
+end
+
+
+
+
+// TEMPORARY LEADERBOARD TEST SIGNALS
+
+logic [7:0] test_count = 8'd0;
+logic test_save;
+logic [0:7][7:0] test_name;
+logic [6:0] test_time;
+
+always_ff @(posedge clk) begin
+    if (leaderboard_reset)
+        test_count <= 8'd0;
+    else if (test_count < 8'd100)
+        test_count <= test_count + 1'b1;
+end
+
+always_comb begin
+    test_save = 1'b0;
+    test_name = "        ";
+    test_time = 7'd0;
+
+    case (test_count)
+
+        8'd10: begin
+            test_save = 1'b1;
+            test_name = "GARV    ";
+            test_time = 7'd50;
+        end
+
+        8'd20: begin
+            test_save = 1'b1;
+            test_name = "KYRA    ";
+            test_time = 7'd30;
+        end
+
+        8'd30: begin
+            test_save = 1'b1;
+            test_name = "CASS    ";
+            test_time = 7'd40;
+        end
+
+        8'd40: begin
+            test_save = 1'b1;
+            test_name = "EVEY    ";
+            test_time = 7'd10;
+        end
+
+        default: begin
+            test_save = 1'b0;
+        end
+
+    endcase
+end
 
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
@@ -253,10 +486,10 @@ always_comb begin
                         reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
-                3'b100: begin rgb_top = score_on ? 6'b111111 : won_r; end
-                3'b101: rgb_top = lost_r;
-                3'b110: rgb_top = leader_r; // leaderboard
-                default: rgb_top = title_r;
+                3'b100: begin rgb_top = score_on ? 6'b111111 : won_rgb; end
+                3'b101: rgb_top = lost_rgb;
+                3'b110: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_rgb; end //leaderboard screen
+                default: rgb_top = title_rgb;
         endcase
 end
 
