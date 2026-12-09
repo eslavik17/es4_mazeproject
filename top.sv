@@ -167,7 +167,6 @@ leaderboard_screen my_leaderboard(
         .rgb(leader_rgb)
 );
     
-
 // This displays the score text (ex: "30s")
 logic score_on;
 
@@ -217,6 +216,26 @@ end
 // may need to eventually encode the screens with multiple bits 
 // assign rgb_top = show_start ? start_rgb: maze_rgb;
 
+// Sync all vga inputs on a clock
+
+logic [5:0] maze_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
+logic name_on_r, score_on_r;
+
+always_ff @(posedge clk2) begin
+        maze_r <= maze_rgb;
+        start_r <= start_rgb;
+        lost_r <= lost_rgb;
+        title_r <= title_rgb;
+        won_r <= won_rgb;
+        name_r <= name_rgb;
+        leader_r <= leader_rgb;
+        name_on_r  <= name_on;
+        score_on_r <= score_on;
+        hsync_top <= hsync_c;
+        vsync_top <= vsync_c; 
+        {red, green, blue} <= rgb_top;
+end
+
 always_comb begin
         reset_player_pos = 1'b1;
         reset_player_pos = (curr_screen != 3'b011);
@@ -239,26 +258,6 @@ always_comb begin
                 3'b110: rgb_top = leader_r; // leaderboard
                 default: rgb_top = title_r;
         endcase
-end
-
-// Sync all vga inputs on a clock
-
-logic [5:0] maze_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
-logic       name_on_r, score_on_r;
-
-always_ff @(posedge clk2) begin
-        maze_r     <= maze_rgb;
-        start_r    <= start_rgb;
-        lost_r     <= lost_rgb;
-        title_r    <= title_rgb;
-        won_r      <= won_rgb;
-        name_r     <= name_rgb;
-        leader_r   <= leader_rgb;
-        name_on_r  <= name_on;
-        score_on_r <= score_on;
-        hsync_top <= hsync_c;
-        vsync_top <= vsync_c; 
-        {red, green, blue} <= rgb_top;
 end
 
 endmodule
