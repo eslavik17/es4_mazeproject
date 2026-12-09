@@ -2,11 +2,12 @@
 // Description: Calls an instance of won_map and assigns colors 
 
 module won_screen (
-  input logic [9:0] x,
-  input logic [9:0] y,
-  input logic active,
-  output logic [5:0] rgb
-);
+        input logic clk,
+        input logic [9:0] x,
+        input logic [9:0] y,
+        input logic active,
+        output logic [5:0] rgb
+        );
 
         logic [5:0] col, row;
         logic [111:0] row_bits, shifted;
@@ -15,9 +16,12 @@ module won_screen (
         logic [18:0] x_scaled, y_scaled;
         assign x_scaled = x * 10'd745;
         assign y_scaled = y * 10'd745;
-        assign col = x_scaled[18:13];   // exactly x / 11 for 0–639
-        assign row = y_scaled[18:13];
 
+        always_ff @(posedge clk) begin
+                col <= x_scaled[18:13];   // exactly x / 11 for 0–639
+                row <= y_scaled[18:13];
+        end
+        
         won_map rom(.row(row), .bits(row_bits));
 
         assign shifted = row_bits << {col, 1'b0};
