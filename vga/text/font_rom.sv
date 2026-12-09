@@ -9,24 +9,31 @@
 // letters
 
 module font_rom (
+    input logic clk,
     input  logic [6:0]  ch, // the smaller "channel" that a glyph is in
     input  logic [3:0]  row, 
     output logic [15:0] bits
 );
     // Compact glyph index: 0-9 = digits, 10-35 = a-z, 63 = blank
-    logic [5:0] idx;
+    logic [5:0] idx, idx_next;
+    logic [3:0] row_delayed;
+
+    always_ff @(posedge clk) begin
+        idx <= idx_next;
+        row_delayed <= row;
+    end
 
     always_comb begin
-        if (ch >= 7'd48 && ch <= 7'd57)         idx = 6'(ch - 7'd48);
-        else if (ch >= 7'd97  && ch <= 7'd122)  idx = 6'(ch - 7'd97 + 7'd10);
-        else if (ch >= 7'd65  && ch <= 7'd90)   idx = 6'(ch - 7'd65 + 7'd10);
-        else                                    idx = 6'd63;
+        if (ch >= 7'd48 && ch <= 7'd57)         idx_next = 6'(ch - 7'd48);
+        else if (ch >= 7'd97  && ch <= 7'd122)  idx_next = 6'(ch - 7'd97 + 7'd10);
+        else if (ch >= 7'd65  && ch <= 7'd90)   idx_next = 6'(ch - 7'd65 + 7'd10);
+        else                                    idx_next = 6'd63;
     end
 
     // all of the numbers and lowercase letters are encoded
     // to make more compact can change to just the numbers later on 
     always_comb begin
-        case ({idx, row})
+        case ({idx, row_delayed})
             10'd2: bits = 16'h07e0;  // '0' row 2
             10'd3: bits = 16'h0ff0;  // '0' row 3
             10'd4: bits = 16'h1c38;  // '0' row 4
