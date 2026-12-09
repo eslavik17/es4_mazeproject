@@ -219,7 +219,7 @@ logic [2:0] prev_screen = 3'b000;
 logic leaderboard_reset = 1'b1;
 logic [3:0] lb_reset_count = 4'd0;
 
-always_ff @(posedge clk) begin
+always_ff @(posedge clk2) begin
     if (lb_reset_count == 4'd15)
         leaderboard_reset <= 1'b0;
     else
@@ -227,7 +227,7 @@ always_ff @(posedge clk) begin
 end
 
 // Save once when entering the win screen
-always_ff @(posedge clk) begin
+always_ff @(posedge clk2) begin
     if (leaderboard_reset)
         prev_screen <= 3'b000;
     else
@@ -253,11 +253,11 @@ leaderboard #(
     .ENTRIES(5),
     .NAME_LEN(8)
 ) my_leaderboard (
-    .clk(clk),
+    .clk(clk2),
     .reset(leaderboard_reset),
-    .save(test_save),
-    .name(test_name),
-    .time_taken(test_time),
+    .save(save_score),
+    .name(leaderboard_name),
+    .time_taken(score),
     .read_index(read_index),
     .read_name(read_name),
     .read_time(read_time),
@@ -383,59 +383,6 @@ end
 
 
 
-
-// TEMPORARY LEADERBOARD TEST SIGNALS
-
-logic [7:0] test_count = 8'd0;
-logic test_save;
-logic [0:7][7:0] test_name;
-logic [6:0] test_time;
-
-always_ff @(posedge clk) begin
-    if (leaderboard_reset)
-        test_count <= 8'd0;
-    else if (test_count < 8'd100)
-        test_count <= test_count + 1'b1;
-end
-
-always_comb begin
-    test_save = 1'b0;
-    test_name = "        ";
-    test_time = 7'd0;
-
-    case (test_count)
-
-        8'd10: begin
-            test_save = 1'b1;
-            test_name = "GARV    ";
-            test_time = 7'd50;
-        end
-
-        8'd20: begin
-            test_save = 1'b1;
-            test_name = "KYRA    ";
-            test_time = 7'd30;
-        end
-
-        8'd30: begin
-            test_save = 1'b1;
-            test_name = "CASS    ";
-            test_time = 7'd40;
-        end
-
-        8'd40: begin
-            test_save = 1'b1;
-            test_name = "EVEY    ";
-            test_time = 7'd10;
-        end
-
-        default: begin
-            test_save = 1'b0;
-        end
-
-    endcase
-end
-
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
 /*
@@ -486,10 +433,10 @@ always_comb begin
                         reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
-                3'b100: begin rgb_top = score_on ? 6'b111111 : won_rgb; end
-                3'b101: rgb_top = lost_rgb;
-                3'b110: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_rgb; end //leaderboard screen
-                default: rgb_top = title_rgb;
+                3'b100: begin rgb_top = score_on ? 6'b111111 : won_r; end
+                3'b101: rgb_top = lost_r;
+                3'b110: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_r; end
+                default: rgb_top = title_r;
         endcase
 end
 
