@@ -250,7 +250,7 @@ end
 
 //storage module
 leaderboard #(
-    .ENTRIES(5),
+    .ENTRIES(10),
     .NAME_LEN(8)
 ) my_leaderboard (
     .clk(clk2),
@@ -265,45 +265,47 @@ leaderboard #(
     .done(leaderboard_done)
 );
 
-localparam logic [9:0] LB_NAME_X = 10'd112;
-localparam logic [9:0] LB_TIME_X = 10'd454;
-localparam logic [9:0] LB_TEXT_H = 10'd43;
+logic lb_page = 1'b0;
+logic key_valid_prev = 1'b0;
 
-logic [9:0] lb_row_start;
-
-// Pick the stored entry and text start row from the VGA row.
-// Each band is 55 px tall and lines up with a number on the background.
-always_comb begin
-    read_index = 4'd15;
-    lb_row_start = 10'd0;
-    if (row_top >= 10'd99 && row_top < 10'd154) begin
-        read_index = 4'd0;  lb_row_start = 10'd105;
-    end else if (row_top >= 10'd165 && row_top < 10'd220) begin
-        read_index = 4'd1;  lb_row_start = 10'd171;
-    end else if (row_top >= 10'd231 && row_top < 10'd286) begin
-        read_index = 4'd2;  lb_row_start = 10'd237;
-    end else if (row_top >= 10'd297 && row_top < 10'd352) begin
-        read_index = 4'd3;  lb_row_start = 10'd303;
-    end else if (row_top >= 10'd374 && row_top < 10'd429) begin
-        read_index = 4'd4;  lb_row_start = 10'd380;
+always_ff @(posedge clk2) begin
+    key_valid_prev <= key_valid;
+    if (curr_screen == 3'b110 && key_valid && !key_valid_prev) begin
+        if (key_pressed == 8'h6B) lb_page <= 1'b0;  // left arrow
+        if (key_pressed == 8'h74) lb_page <= 1'b1;  // right arrow
     end
 end
 
-logic [9:0] lb_x, lb_y;
-logic [9:0] lb_time_x;
-logic lb_name_on;
-logic lb_score_on;
-logic leaderboard_text_on;
+localparam logic [9:0] LB_NAME_X = 10'd112;
+localparam logic [9:0] LB_TIME_X = 10'd454;
+localparam logic [9:0] LB_TEXT_H = 10'd43;
+localparam logic [9:0] LB_RANK_X = 10'd40;
 
-logic [11:0] lb_dx, lb_dt, lb_dy;
-assign lb_dx = col_top - LB_NAME_X + 12'd3;
-assign lb_dt = col_top - LB_TIME_X + 12'd3;
-assign lb_dy = row_top - lb_row_start;
+logic [9:0] lb_row_start;
+logic [3:0] row_slot;      // 0-4, which of the five drawn rows
+logic [3:0] lb_rank;       // 1-10, the number shown on the left
 
-// text_display draws 64x64 characters. Multiplying by 3/2 shrinks them to about 43 px.
-assign lb_x      = 10'((lb_dx * 12'd3) >> 1);
-assign lb_time_x = 10'((lb_dt * 12'd3) >> 1);
-assign lb_y      = 10'((lb_dy * 12'd3) >> 1);
+// Pick which drawn row we are in, its text start, and the entry to read.
+always_comb begin
+    row_slot = 4'd15;
+    lb_row_start = 10'd0;
+    if (row_top >= 10'd99 && row_top < 10'd154) begin
+        row_slot = 4'd0;  lb_row_start = 10'd105;
+    end else if (row_top >= 10'd165 && row_top < 10'd220) begin
+        row_slot = 4'd1;  lb_row_start = 10'd171;
+    end else if (row_top >= 10'd231 && row_top < 10'd286) begin
+        row_slot = 4'd2;  lb_row_start = 10'd237;
+    end else if (row_top >= 10'd297 && row_top < 10'd352) begin
+        row_slot = 4'd3;  lb_row_start = 10'd303;
+    end else if (row_top >= 10'd374 && row_top < 10'd429) begin
+        row_slot = 4'd4;  lb_row_start = 10'd380;
+    end
+end
+
+// page 0 -> entries 0-4, page 1 -> entries 5-9
+assign read_index = (row_slot < 4'd5) ? (row_slot + (lb_page ? 4'd5 : 4'd0)) : 4'd15;
+// rank shown to the user is one more than the entry number
+assign lb_rank = read_index + 4'd1;
 
 logic [3:0] lb_ones, lb_tens;
 logic [2:0][6:0] lb_score_ascii;
@@ -313,6 +315,47 @@ dddd lb_split (
     .ones_digit(lb_ones),
     .tens_digit(lb_tens)
 );
+
+// Rank number on the left: "1 " to "10"
+logic [1:0][6:0] lb_rank_ascii;
+always_comb begin
+    if (lb_rank >= 4'd10)
+        lb_rank_ascii = {7'd49, 7'd48};        // "10"
+    else
+        lb_rank_ascii = {7'd48 + 7'(lb_rank), 7'd32}; // digit then space
+end
+
+logic [9:0] lb_rank_x;
+logic [11:0] lb_dr;
+assign lb_dr = col_top - LB_RANK_X + 12'd3;
+assign lb_rank_x = 10'((lb_dr * 12'd3) >> 1);
+
+logic lb_rank_on;
+text_display #(
+    .corner_x(10'd0),
+    .corner_y(10'd0),
+    .num_chars(4'd2)
+) lb_rank_renderer (
+    .clk(clk2),
+    .x(lb_rank_x),
+    .y(lb_y),
+    .text(lb_rank_ascii),
+    .on(lb_rank_on)
+);
+
+// Scaling inputs for the text renderers.
+// text_display draws 64x64 characters. Multiplying by 3/2 shrinks them to about 43 px.
+logic [9:0] lb_x, lb_y, lb_time_x;
+logic lb_name_on, lb_score_on, leaderboard_text_on;
+
+logic [11:0] lb_dx, lb_dt, lb_dy;
+assign lb_dx = col_top - LB_NAME_X + 12'd3;
+assign lb_dt = col_top - LB_TIME_X + 12'd3;
+assign lb_dy = row_top - lb_row_start;
+
+assign lb_x      = 10'((lb_dx * 12'd3) >> 1);
+assign lb_time_x = 10'((lb_dt * 12'd3) >> 1);
+assign lb_y      = 10'((lb_dy * 12'd3) >> 1);
 
 always_comb begin
     if (read_time == 7'h7F)
@@ -351,9 +394,11 @@ text_display #(
 
 assign leaderboard_text_on =
     valid_top &&
-    (read_index < 4'd5) &&
+    (row_slot < 4'd5) &&
     (row_top >= lb_row_start) && (row_top < lb_row_start + LB_TEXT_H) &&
     (
+        (lb_rank_on  && col_top >= LB_RANK_X && col_top < LB_NAME_X)
+        ||
         (lb_name_on  && col_top >= LB_NAME_X && col_top < LB_TIME_X)
         ||
         (lb_score_on && col_top >= LB_TIME_X && col_top < LB_TIME_X + 10'd128)
