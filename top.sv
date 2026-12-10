@@ -265,59 +265,65 @@ leaderboard #(
     .done(leaderboard_done)
 );
 
-// Each row occupies 55 vertical pixels.
-// Select the stored entry based on VGA position.
+localparam logic [9:0] LB_NAME_X = 10'd112;
+localparam logic [9:0] LB_TIME_X = 10'd454;
+localparam logic [9:0] LB_TEXT_H = 10'd43;
+
+logic [9:0] lb_row_start;
+
+// Pick the stored entry and text start row from the VGA row.
+// Each band is 55 px tall and lines up with a number on the background.
 always_comb begin
     read_index = 4'd15;
-
-    if (row_top >= 10'd99 && row_top < 10'd154)
-        read_index = 4'd0;
-
-    else if (row_top >= 10'd154 && row_top < 10'd209)
-        read_index = 4'd1;
-
-    else if (row_top >= 10'd209 && row_top < 10'd264)
-        read_index = 4'd2;
-
-    else if (row_top >= 10'd264 && row_top < 10'd319)
-        read_index = 4'd3;
-
-    else if (row_top >= 10'd319 && row_top < 10'd374)
-        read_index = 4'd4;
+    lb_row_start = 10'd0;
+    if (row_top >= 10'd99 && row_top < 10'd154) begin
+        read_index = 4'd0;  lb_row_start = 10'd105;
+    end else if (row_top >= 10'd165 && row_top < 10'd220) begin
+        read_index = 4'd1;  lb_row_start = 10'd171;
+    end else if (row_top >= 10'd231 && row_top < 10'd286) begin
+        read_index = 4'd2;  lb_row_start = 10'd237;
+    end else if (row_top >= 10'd297 && row_top < 10'd352) begin
+        read_index = 4'd3;  lb_row_start = 10'd303;
+    end else if (row_top >= 10'd374 && row_top < 10'd429) begin
+        read_index = 4'd4;  lb_row_start = 10'd380;
+    end
 end
-
-// text_display normally draws 64x64 characters.
-// Doubling the input coordinates makes each
-// character occupy 32x32 physical VGA pixels.
 
 logic [9:0] lb_x, lb_y;
-
-// NEW: LEADERBOARD
-logic [9:0] lb_row_start;
-logic lb_in_row;
-
-always_comb begin
-    lb_row_start = 10'd0;
-    lb_in_row = 1'b1;
-
-    case (read_index)
-        4'd0: lb_row_start = 10'd110;
-        4'd1: lb_row_start = 10'd165;
-        4'd2: lb_row_start = 10'd220;
-        4'd3: lb_row_start = 10'd275;
-        4'd4: lb_row_start = 10'd330;
-        default: lb_in_row = 1'b0;
-    endcase
-end
-
-// MODIFIED: LEADERBOARD
+logic [9:0] lb_time_x;
 logic lb_name_on;
 logic lb_score_on;
 logic leaderboard_text_on;
 
-logic [9:0] lb_time_x;
+logic [11:0] lb_dx, lb_dt, lb_dy;
+assign lb_dx = col_top - LB_NAME_X + 12'd3;
+assign lb_dt = col_top - LB_TIME_X + 12'd3;
+assign lb_dy = row_top - lb_row_start;
 
-assign lb_time_x = (col_top - 10'd396) << 1;
+// text_display draws 64x64 characters. Multiplying by 3/2 shrinks them to about 43 px.
+assign lb_x      = 10'((lb_dx * 12'd3) >> 1);
+assign lb_time_x = 10'((lb_dt * 12'd3) >> 1);
+assign lb_y      = 10'((lb_dy * 12'd3) >> 1);
+
+logic [3:0] lb_ones, lb_tens;
+logic [2:0][6:0] lb_score_ascii;
+
+dddd lb_split (
+    .num(read_time),
+    .ones_digit(lb_ones),
+    .tens_digit(lb_tens)
+);
+
+always_comb begin
+    if (read_time == 7'h7F)
+        lb_score_ascii = {7'd45, 7'd45, 7'd32};
+    else
+        lb_score_ascii = {
+            7'd48 + 7'(lb_tens),
+            7'd48 + 7'(lb_ones),
+            7'd115
+        };
+end
 
 text_display #(
     .corner_x(10'd0),
@@ -345,41 +351,13 @@ text_display #(
 
 assign leaderboard_text_on =
     valid_top &&
-    lb_in_row &&
-    (row_top >= lb_row_start) &&
-    (row_top < lb_row_start + 10'd32) &&
+    (read_index < 4'd5) &&
+    (row_top >= lb_row_start) && (row_top < lb_row_start + LB_TEXT_H) &&
     (
-        (lb_name_on &&
-         col_top >= 10'd88 &&
-         col_top < 10'd344)
+        (lb_name_on  && col_top >= LB_NAME_X && col_top < LB_TIME_X)
         ||
-        (lb_score_on &&
-         col_top >= 10'd396 &&
-         col_top < 10'd492)
+        (lb_score_on && col_top >= LB_TIME_X && col_top < LB_TIME_X + 10'd128)
     );
-
-assign lb_x = (col_top - 10'd88) << 1;
-assign lb_y = (row_top - lb_row_start) << 1;
-
-logic [3:0] lb_ones, lb_tens;
-logic [2:0][6:0] lb_score_ascii;
-
-dddd lb_split (
-    .num(read_time),
-    .ones_digit(lb_ones),
-    .tens_digit(lb_tens)
-);
-
-always_comb begin
-    if (read_time == 7'h7F)
-        lb_score_ascii = {7'd45, 7'd45, 7'd32};
-    else
-        lb_score_ascii = {
-            7'd48 + 7'(lb_tens),
-            7'd48 + 7'(lb_ones),
-            7'd115
-        };
-end
 
 
 
