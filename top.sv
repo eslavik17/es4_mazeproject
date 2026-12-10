@@ -447,6 +447,9 @@ always_ff @(posedge clk2) begin
         hsync_top <= hsync_c;
         vsync_top <= vsync_c; 
         {red, green, blue} <= rgb_top;
+        // Attempting to move the sprite
+        block_r     <= block_rgb;
+        block_hit_r <= block_hit;
 end
 
 logic [2:0] prev_state;
@@ -461,7 +464,9 @@ always_comb begin
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
         case (curr_screen)
-                3'b000: rgb_top = title_r; // title
+                //3'b000: rgb_top = title_r; // title
+                // Changed this to attempt to move the block 
+                3'b000: rgb_top = block_hit_r ? block_r : title_r;  
                 3'b001: rgb_top = start_r; // start
                 3'b010: begin
                         rgb_top = name_on ? 6'b111111 : name_r; // get_name
@@ -482,5 +487,19 @@ always_comb begin
                 default: rgb_top = title_r;
         endcase
 end
+
+// Attempting to move the sprite 
+logic [5:0] block_rgb, block_r;
+logic       block_hit, block_hit_r;
+
+block_sprite my_block (
+    .clk    (clk2),
+    .vsync  (vsync_c),
+    .x      (col_top),
+    .y      (row_top),
+    .active (valid_top),
+    .rgb    (block_rgb),
+    .hit    (block_hit)
+);
 
 endmodule
