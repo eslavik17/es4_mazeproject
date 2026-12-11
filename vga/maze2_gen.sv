@@ -4,7 +4,7 @@
 
 // The vga is divided into 40 by 30 tiles
 
-module maze2_gen #(
+/*module maze2_gen #(
     parameter int tile_shift = 4
 )(
     input logic valid,
@@ -55,13 +55,13 @@ maze2_design my_maze( // not sure how to instantiate the module correctly
     .is_end  (is_end)
 );
 
-/*
+
 always_comb begin
     dx = $signed({5'b00000, column[tile_shift - 1:0]}) - half_signed;
     dy = $signed({5'b00000, row[tile_shift - 1:0]}) - half_signed;
     dist2  = dx * dx + dy * dy;
     in_dot = (dist2 <= radius2);
-end*/
+end
 
 // Assigning the output color based on what that position has been labeled as
 always_comb begin
@@ -75,4 +75,4 @@ always_comb begin
     else color = black; 
 end 
 
-endmodule
+endmodule*/

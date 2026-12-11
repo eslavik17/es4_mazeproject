@@ -12,6 +12,7 @@ module maze_gen #(
     input logic [9:0] column,
     input logic [6:0] player_x,
     input logic [6:0] player_y,
+    input logic [2:0] state,
     output logic [5:0] color
 );
 
@@ -41,7 +42,8 @@ assign tile_column = {1'b0, column[9:tile_shift]};
 assign tile_row = {1'b0, row[9:tile_shift]}; 
 
 // Logic to input into maze design
-logic is_wall, is_start, is_end;
+logic is_wall1, is_start1, is_end1;
+logic is_wall2, is_start2, is_end2;
 
 // Is this tile the one the player is on?
 logic is_player;
@@ -50,9 +52,17 @@ assign is_player = (tile_column == player_x) && (tile_row == player_y);
 maze_design my_maze( // not sure how to instantiate the module correctly
     .tile_column (tile_column),
     .tile_row (tile_row),
-    .wall     (is_wall),
-    .is_start (is_start),
-    .is_end  (is_end)
+    .wall     (is_wall1),
+    .is_start (is_start1),
+    .is_end  (is_end1)
+);
+
+maze2_design my_maze2(
+    .tile_column (tile_column),
+    .tile_row (tile_row),
+    .wall (is_wall2),
+    .is_start (is_start2),
+    .is_end (is_end2)
 );
 
 always_comb begin
@@ -65,9 +75,12 @@ end
 // Assigning the output color based on what that position has been labeled as
 always_comb begin
     if (!valid) color = black;
-    else if (is_wall) color = wall_color;
-    else if (is_start) color = start_color;
-    else if (is_end) color = end_color;
+    else if (is_wall1 && state == 3'b011) color = wall_color;
+    else if (is_wall2 && state == 3'b100) color = wall_color;
+    else if (is_start1 && state == 3'b011) color = start_color;
+    else if (is_start2 && state == 3'b100) color = start_color;
+    else if (is_end1 && state == 3'b011) color = end_color;
+    else if (is_end2 && state == 3'b100) color = end_color;
     // display where the player is
     else if (is_player) color = player_color; 
     // idea to later do else if (player) color = 

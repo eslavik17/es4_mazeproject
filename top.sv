@@ -121,7 +121,8 @@ maze_gen #(.tile_shift(4)) pat (
     .column (col_top),
     .color (maze_rgb),
     .player_x(player_x),
-    .player_y(player_y)
+    .player_y(player_y),
+    .state(curr_screen)
 );
 
 start_screen my_start (
@@ -167,14 +168,14 @@ leaderboard_screen my_leaderboard_screen(
         .rgb(leader_rgb)
 );
 
-maze2_gen #(.tile_shift(4)) my_maze2(
+/*maze2_gen #(.tile_shift(4)) my_maze2(
         .valid (valid_top),
         .row (row_top),
         .column (col_top),
         .color (maze2_rgb),
         .player_x(player_x),
         .player_y(player_y)
-);
+);*/
 // This displays the score text (ex: "30s")
 logic score_on;
 
@@ -456,7 +457,7 @@ end
 
 always_comb begin
         reset_player_pos = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100);
-        reset_timer = 1'b1;
+        reset_timer = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100); //timer needs to go to 60 before maze 2 and count down
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
         case (curr_screen)
@@ -471,7 +472,7 @@ always_comb begin
                         is_timer_paused = 1'b0;
                 end
                 3'b100: begin 
-                        rgb_top = maze2_r;
+                        rgb_top = maze_r;
                         //reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
