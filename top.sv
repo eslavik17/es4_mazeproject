@@ -72,6 +72,7 @@ gamestate game_manager(
         .time_left(time_left),
         .won(won),
         .reset(reset),
+        .reset_timer(reset_timer),
         .curr_state(curr_screen),
         .score(score)
 );
@@ -89,7 +90,7 @@ logic pll_locked;
 logic clock_out; 
 
 // These 6 bit rgbs hold the color of the current pixel for each of our screens
-logic [5:0] maze_rgb, maze2_rgb, start_rgb, lost_rgb, title_rgb, won_rgb, name_rgb, leader_rgb;
+logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb, won_rgb, name_rgb, leader_rgb;
 // logic show_start = 1'b1; // this makes it start on the start screen
 logic show_lost = 1'b1; // temporarily making this the first on that comes up 
 // for testing purposes
@@ -168,14 +169,6 @@ leaderboard_screen my_leaderboard_screen(
         .rgb(leader_rgb)
 );
 
-// maze2_gen #(.tile_shift(4)) my_maze2(
-//         .valid (valid_top),
-//         .row (row_top),
-//         .column (col_top),
-//         .color (maze2_rgb),
-//         .player_x(player_x),
-//         .player_y(player_y)
-// );
 // This displays the score text (ex: "30s")
 logic score_on;
 
@@ -418,7 +411,7 @@ assign leaderboard_text_on =
 // Stay on the start screen until space is pressed
 // No start button currently implemented so this is commented out for now
 /*
-always_ff @(posedge clk2) begin
+always_ff @(posedge 2) begin
     if(start_btn) show_start <= 1'b0; 
 end
 */ 
@@ -430,12 +423,11 @@ end
 
 // Sync all vga inputs on a clock
 
-logic [5:0] maze_r, maze2_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
+logic [5:0] maze_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
 logic name_on_r, score_on_r;
 
 always_ff @(posedge clk2) begin
         maze_r <= maze_rgb;
-        maze2_r <= maze2_rgb;
         start_r <= start_rgb;
         lost_r <= lost_rgb;
         title_r <= title_rgb;
@@ -460,7 +452,7 @@ end
 
 always_comb begin
         reset_player_pos = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100);
-        reset_timer = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100); //timer needs to go to 60 before maze 2 and count down
+        // reset_timer = (curr_screen != 3'b011 && curr_screen != 3'b100);
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
         case (curr_screen)
@@ -473,12 +465,10 @@ always_comb begin
                 end
                 3'b011: begin
                         rgb_top = maze_r; // maze
-                        reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
                 3'b100: begin 
                         rgb_top = maze_r;
-                        //reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
                 3'b101: begin rgb_top = score_on ? 6'b111111 : won_r; end

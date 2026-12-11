@@ -38,10 +38,15 @@ logic [3:0] ones_digit;
 logic [6:0] num;
 logic [6:0] next;
 
-always_ff @(posedge second) begin
+always_ff @(posedge clk) begin
         if (reset) num <= 7'd60;
-        else if (~is_paused) num <= next;
+        else if (second && ~is_paused) num <= next;
 end
+
+// always_ff @(posedge second) begin
+//         if (reset) num <= 7'd60;
+        
+// end
 
 always_comb begin
         next = (num == 0) ? 7'd0 : num - 1'b1;
