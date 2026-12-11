@@ -18,14 +18,16 @@ module gamestate(
         else state <= nextstate;
         end
 
+        logic reset_timer_now;
+
         always_comb begin
                 nextstate = state;
-                reset_timer = state != 3'b011 && state != 3'b100;
+                reset_timer_now = state != 3'b011 && state != 3'b100;
                 case(state)
                         title: if (key_pressed != 8'b0) nextstate = start;
                         start: if (key_pressed == 8'b00101001) nextstate = name; 
                         name: if(key_pressed == 8'b01011010) nextstate = maze1;
-                        maze1: if (won) begin nextstate = maze2; reset_timer = 1'b1; end else if (time_left == 7'b0) nextstate = lose;
+                        maze1: if (won) begin nextstate = maze2; reset_timer_now = 1'b1; end else if (time_left == 7'b0) nextstate = lose;
                         maze2: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
                         win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
@@ -34,11 +36,13 @@ module gamestate(
                         endcase
         end
 
-        always_ff @(posedge clk, posedge reset) begin
+        always_ff @(posedge clk) begin
                 if (reset) begin                score1 <= 7'b0; score2 <= 7'b0; end
                 else if (state == start) begin  score1 <= 7'b0; score2 <= 7'b0; end      // clear for a new game
-                else if (state == maze1 && won) score1 <= 7'd60 - time_left; // capture on win
-                else if (state == maze2 && won) score2 <=  7'd60 - time_left;
+                else if (state == maze1 && won) score1 <= 7'd45 - time_left; // capture on win
+                else if (state == maze2 && won) score2 <=  7'd45 - time_left;
+
+                reset_timer <= reset_timer_now;
         end
 
         assign curr_state = state;

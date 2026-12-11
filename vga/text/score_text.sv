@@ -10,25 +10,26 @@ module score_text #(
         output logic       on // 1 = draw a text pixel here
 );
 
-        logic [3:0] score1_ones, score1_tens, score2_ones, score2_tens;
+        logic [3:0] score1_ones, score1_tens, score2_ones, score2_tens, total_score_ones, total_score_tens;
 
         dddd split_score1(.num(score1), .ones_digit(score1_ones), .tens_digit(score1_tens));
         dddd split_score2(.num(score2), .ones_digit(score2_ones), .tens_digit(score2_tens));
+        dddd split_total_score(.num(total_score), .ones_digit(total_score_ones), .tens_digit(total_score_tens));
 
         
 
         // The ascii digits and then the letter s
-        logic [5:0][6:0] score_ascii;
+        logic [7:0][6:0] score_ascii;
         // Syncronizer
         always_ff @(posedge clk) begin
-                score_ascii <= {7'd48 + 7'(score1_tens), 7'd48 + 7'(score1_ones), 7'd43, 7'd48 + 7'(score2_tens), 7'd48 + 7'(score2_ones)};
+                score_ascii <= {7'd48 + 7'(score1_tens), 7'd48 + 7'(score1_ones), 7'd43, 7'd48 + 7'(score2_tens), 7'd48 + 7'(score2_ones), 7'd61, 7'd48 + 7'(total_score_tens), 7'd48 + 7'(total_score_ones)};
         end
         
 
         text_display #(
-                .corner_x(10'd100),
+                .corner_x(10'd50),
                 .corner_y(10'd224),
-                .num_chars(4'd5)
+                .num_chars(4'd8)
                 )
                 my_text (
                         .clk(clk), .x(x), .y(y), .text(score_ascii), .on(on)

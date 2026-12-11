@@ -27,8 +27,8 @@ module font_rom (
         if (ch >= 7'd48 && ch <= 7'd57)         idx_next = 6'(ch - 7'd48);
         else if (ch >= 7'd97  && ch <= 7'd122)  idx_next = 6'(ch - 7'd97 + 7'd10);
         else if (ch >= 7'd65  && ch <= 7'd90)   idx_next = 6'(ch - 7'd65 + 7'd10);
-        else if (ch == 7'd43)                   idx = 6'd36;   // +
-        else if (ch == 7'd61)                   idx = 6'd37;   // =
+        else if (ch == 7'd43)                   idx_next = 6'd36;   // +
+        else if (ch == 7'd61)                   idx_next = 6'd37;   // =
         else                                    idx_next = 6'd63;
     end
 

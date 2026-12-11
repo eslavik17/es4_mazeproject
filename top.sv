@@ -66,6 +66,8 @@ player_position player_pos(
 
 logic [6:0] score1, score2;
 logic [7:0] total_score;
+assign total_score = score1 + score2;
+
 
 gamestate game_manager(
         .clk(clk2),
@@ -180,6 +182,7 @@ score_text my_score (
         .y(row_top),
         .score1(score1),
         .score2(score2),
+        .total_score(total_score),
         .on(score_on)
 );
 
@@ -449,7 +452,7 @@ always_ff @(posedge clk2) begin
         block_r     <= block_rgb;
         block_hit_r <= block_hit;
 
-        total_score <= score1 + score2;
+        //total_score <= score1 + score2;
 end
 
 logic [2:0] prev_state;
