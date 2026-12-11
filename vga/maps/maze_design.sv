@@ -5,7 +5,6 @@
 module maze_design(
     input  logic [6:0] tile_column,
     input  logic [6:0] tile_row,
-    // take in the location of the player
     output logic       wall,
     output logic       is_start,
     output logic       is_end
