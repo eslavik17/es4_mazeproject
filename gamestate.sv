@@ -6,7 +6,8 @@ module gamestate(
         input logic reset,
         output logic reset_timer,
         output logic [2:0] curr_state,
-        output logic [6:0] score
+        output logic [6:0] score1,
+        output logic [6:0] score2
 );
 
   typedef enum logic [2:0] {title = 3'b000, start = 3'b001, name = 3'b010, maze1 = 3'b011, maze2 = 3'b100, win = 3'b101, lose = 3'b110, leaderboard = 3'b111} statetype;
@@ -34,10 +35,10 @@ module gamestate(
         end
 
         always_ff @(posedge clk, posedge reset) begin
-                if (reset)                       score <= 7'b0;
-                else if (state == start)         score <= 7'b0;      // clear for a new game
-                else if (state == maze1 && won) score <= 7'd60 - time_left; // capture on win
-                else if (state == maze2 && won) score <= score + (7'd60 - time_left);
+                if (reset) begin                score1 <= 7'b0; score2 <= 7'b0; end
+                else if (state == start) begin  score1 <= 7'b0; score2 <= 7'b0; end      // clear for a new game
+                else if (state == maze1 && won) score1 <= 7'd60 - time_left; // capture on win
+                else if (state == maze2 && won) score2 <=  7'd60 - time_left;
         end
 
         assign curr_state = state;

@@ -64,7 +64,8 @@ player_position player_pos(
         .win(won)
 );
 
-logic [6:0] score;
+logic [6:0] score1, score2;
+logic [7:0] total_score;
 
 gamestate game_manager(
         .clk(clk2),
@@ -74,7 +75,8 @@ gamestate game_manager(
         .reset(reset),
         .reset_timer(reset_timer),
         .curr_state(curr_screen),
-        .score(score)
+        .score1(score1),
+        .score2(score2)
 );
 
 // the source of truth for the colors displayed at the current pixel
@@ -176,7 +178,8 @@ score_text my_score (
         .clk(clk2),
         .x(col_top),
         .y(row_top),
-        .score(score),
+        .score1(score1),
+        .score2(score2),
         .on(score_on)
 );
 
@@ -259,7 +262,7 @@ leaderboard #(
     .reset(leaderboard_reset),
     .save(save_score),
     .name(leaderboard_name),
-    .time_taken(score),
+    .time_taken(total_score),
     .read_index(read_index),
     .read_name(read_name),
     .read_time(read_time),
@@ -445,6 +448,8 @@ always_ff @(posedge clk2) begin
         // Attempting to move the sprite
         block_r     <= block_rgb;
         block_hit_r <= block_hit;
+
+        total_score <= score1 + score2;
 end
 
 logic [2:0] prev_state;
