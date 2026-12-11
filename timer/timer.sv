@@ -39,7 +39,7 @@ logic [6:0] num;
 logic [6:0] next;
 
 always_ff @(posedge clk) begin
-        if (reset) num <= 7'd60;
+        if (reset) num <= 7'd45;
         else if (second && ~is_paused) num <= next;
 end
 
