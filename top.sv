@@ -215,10 +215,10 @@ logic save_score;
 logic leaderboard_busy, leaderboard_done;
 
 logic [3:0] read_index;
-logic [0:7][7:0] read_name;
+logic [7:0][7:0] read_name;
 logic [6:0] read_time;
 
-logic [0:7][7:0] leaderboard_name;
+logic [7:0][7:0] leaderboard_name;
 logic [7:0][6:0] display_name;
 
 logic [2:0] prev_screen = 3'b000;
@@ -335,7 +335,7 @@ end
 
 logic [9:0] lb_rank_x;
 logic [11:0] lb_dr;
-assign lb_dr = col_top - LB_RANK_X + 12'd3;
+assign lb_dr = 12'(col_top) - 12'(LB_RANK_X) + 12'd3;
 assign lb_rank_x = 10'((lb_dr * 12'd3) >> 1);
 
 logic lb_rank_on;
@@ -357,9 +357,9 @@ logic [9:0] lb_x, lb_y, lb_time_x;
 logic lb_name_on, lb_score_on, leaderboard_text_on;
 
 logic [11:0] lb_dx, lb_dt, lb_dy;
-assign lb_dx = col_top - LB_NAME_X + 12'd3;
-assign lb_dt = col_top - LB_TIME_X + 12'd3;
-assign lb_dy = row_top - lb_row_start;
+assign lb_dx = 12'(col_top) - 12'(LB_NAME_X) + 12'd3;
+assign lb_dt = 12'(col_top) - 12'(LB_TIME_X) + 12'd3;
+assign lb_dy = 12'(row_top) - 12'(lb_row_start);
 
 assign lb_x      = 10'((lb_dx * 12'd3) >> 1);
 assign lb_time_x = 10'((lb_dt * 12'd3) >> 1);
@@ -456,7 +456,6 @@ end
 
 always_comb begin
         reset_player_pos = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100);
-        reset_player_pos = (curr_screen != 3'b011);
         reset_timer = 1'b1;
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;

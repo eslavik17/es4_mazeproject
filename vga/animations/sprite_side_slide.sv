@@ -57,21 +57,21 @@ module block_sprite #(
     
     logic [9:0] sx, sy;
     logic [3:0] tcol, trow;
-    logic       inside, hole;
+    logic       in, hole; //in was previously inside but that is a keyword
 
     assign sx = x - x_pos;              // pixel position inside the sprite
     assign sy = y - Y0;
     assign tcol = sx[6:3];              // sprite tile column 0..13
     assign trow = sy[6:3];              // sprite tile row 0..11
 
-    assign inside = (x >= x_pos) && (x < x_pos + W) &&
+    assign in = (x >= x_pos) && (x < x_pos + W) &&
                     (y >= Y0)    && (y < Y0 + H);
 
     // two holes: tile rows 3..7, tile columns 5..7 and 10..12
     assign hole = (trow >= 4'd3 && trow <= 4'd7) &&
                   ((tcol >= 4'd5 && tcol <= 4'd7) || (tcol >= 4'd10 && tcol <= 4'd12));
 
-    assign hit = active && inside && !hole;
+    assign hit = active && in && !hole;
     assign rgb = hit ? 6'b11_11_00 : 6'b00_00_00;   // yellow color 
     // eyes will just be the default background color 
 

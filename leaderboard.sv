@@ -5,10 +5,10 @@ module leaderboard #(
 	input logic clk,
 	input logic reset,
 	input logic save,
-	input logic [0:NAME_LEN-1][7:0] name,
+	input logic [NAME_LEN-1:0][7:0] name,
 	input logic [6:0] time_taken,
 	input logic [3:0] read_index,
-	output logic [0:NAME_LEN-1][7:0] read_name,
+	output logic [NAME_LEN-1:0][7:0] read_name,
 	output logic [6:0] read_time,
 	output logic busy,
 	output logic done
@@ -17,11 +17,11 @@ module leaderboard #(
 	localparam [6:0] EMPTY_TIME = 7'h7F;
 	localparam [NAME_LEN*8-1:0] EMPTY_NAME = {NAME_LEN{8'h20}};
 
-	logic [0:NAME_LEN-1][7:0] names [0:ENTRIES-1];
+	logic [NAME_LEN-1:0][7:0] names [ENTRIES-1:0];
 	logic [6:0] times [0:ENTRIES-1];
 
 	logic save_prev;
-	logic [0:NAME_LEN-1][7:0] pending_name;
+	logic [NAME_LEN-1:0][7:0] pending_name;
 	logic [6:0] pending_time;
 	logic inserting;
 	logic found;

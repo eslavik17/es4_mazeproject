@@ -26,6 +26,9 @@ module player_position #(
 	logic wall2;
 	logic is_end2;
 	logic start;
+	logic [6:0] pending_x, pending_y;
+	logic [1:0] pending_dir;
+	logic pending_move;
 
         logic up, down, left, right;
 
@@ -56,18 +59,18 @@ module player_position #(
 
 	// Look up the maze at the tile the player is trying to move into
 	maze_design maze (
-		.tile_column (next_x),
-		.tile_row    (next_y),
+		.tile_column (pending_x),
+		.tile_row    (pending_y),
 		.wall        (wall1),
-		.is_start    (start), // We don't use this but have to pass something here
+		.is_start    (), // We don't use this but have to pass something here
 		.is_end      (is_end1)
 	);
 
 	maze2_design maze2 (
-		.tile_column (next_x),
-		.tile_row (next_y),
+		.tile_column (pending_x),
+		.tile_row (pending_y),
 		.wall (wall2),
-		.is_start (start),
+		.is_start (),
 		.is_end (is_end2)
 	);
 
@@ -81,21 +84,32 @@ module player_position #(
 			player_x <= START_X;
 			player_y <= START_Y;
 			direction <= 2'd3;
-		end else if (req_valid && !win) begin
-			direction <= req_dir;
+
+			pending_x <= START_X;
+			pending_y <= START_Y;
+			pending_dir <= 2'd3;
+			pending_move <= 1'b0;
+		end else if (pending_move) begin
+			pending_move <= 1'b0;
+			direction <= pending_dir;
 			if(state == 3'b011) begin
-				if (in_bounds && !wall1) begin
-					player_x <= next_x;
-					player_y <= next_y;
+				if (!wall1) begin
+					player_x <= pending_x;
+					player_y <= pending_y;
 				end
 				if (is_end1) win <= 1'b1;
 			end else if(state == 3'b100) begin
-				if(in_bounds && !wall2) begin
-					player_x <= next_x;
-					player_y <= next_y;
+				if(!wall2) begin
+					player_x <= pending_x;
+					player_y <= pending_y;
 				end
 				if (is_end2) win <= 1'b1;
 			end
+		end else if (req_valid && !win && in_bounds && (state == 3'b011 || state == 3'b100)) begin
+			pending_x <= next_x;
+			pending_y <= next_y;
+			pending_dir <= req_dir;
+			pending_move <= 1'b1;
 		end
 	end
 
