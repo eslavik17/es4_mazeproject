@@ -490,20 +490,20 @@ module font_rom (
             10'd573: bits = 16'h0e00;  // 'z' row 13
             10'd574: bits = 16'h1ff8;  // 'z' row 14
             10'd575: bits = 16'h1ff8;  // 'z' row 15
-            10'd576: bits = 16'h0180;  // '+' row 4
-            10'd577: bits = 16'h0180;  // '+' row 5
-            10'd578: bits = 16'h0180;  // '+' row 6
-            10'd579: bits = 16'h0180;  // '+' row 7
-            10'd580: bits = 16'h1ff8;  // '+' row 8
-            10'd581: bits = 16'h1ff8;  // '+' row 9
-            10'd582: bits = 16'h0180;  // '+' row 10
-            10'd583: bits = 16'h0180;  // '+' row 11
-            10'd584: bits = 16'h0180;  // '+' row 12
-            10'd585: bits = 16'h0180;  // '+' row 13
-            10'd586: bits = 16'h1ff8;  // '=' row 6
-            10'd587: bits = 16'h1ff8;  // '=' row 7
-            10'd588: bits = 16'h1ff8;  // '=' row 10
-            10'd589: bits = 16'h1ff8;  // '=' row 11
+            10'd580: bits = 16'h0180;  // '+' row 4
+            10'd581: bits = 16'h0180;  // '+' row 5
+            10'd582: bits = 16'h0180;  // '+' row 6
+            10'd583: bits = 16'h0180;  // '+' row 7
+            10'd584: bits = 16'h1ff8;  // '+' row 8
+            10'd585: bits = 16'h1ff8;  // '+' row 9
+            10'd586: bits = 16'h0180;  // '+' row 10
+            10'd587: bits = 16'h0180;  // '+' row 11
+            10'd588: bits = 16'h0180;  // '+' row 12
+            10'd589: bits = 16'h0180;  // '+' row 13
+            10'd598: bits = 16'h1ff8;  // '=' row 6
+            10'd599: bits = 16'h1ff8;  // '=' row 7
+            10'd602: bits = 16'h1ff8;  // '=' row 10
+            10'd603: bits = 16'h1ff8;  // '=' row 11
             default: bits = 16'h0000;
         endcase
     end
