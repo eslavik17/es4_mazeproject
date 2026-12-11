@@ -115,7 +115,7 @@ vga vga_i (
     .column_out  (col_top)
 );
 
-// Instance to generate the maze 
+// Instance to generate the first maze 
 maze_gen #(.tile_shift(4)) pat (
     .valid (valid_top),
     .row (row_top),
@@ -237,8 +237,8 @@ always_ff @(posedge clk2) begin
 end
 
 assign save_score = !leaderboard_reset &&
-                    (curr_screen == 3'b100) &&
-                    (prev_screen != 3'b100);
+                    (curr_screen == 3'b101) &&
+                    (prev_screen != 3'b101);
 
 // Convert 7-bit ASCII to 8-bit ASCII for storage
 // Convert 8-bit ASCII back to 7-bit for display
@@ -272,16 +272,19 @@ logic key_valid_prev = 1'b0;
 
 always_ff @(posedge clk2) begin
     key_valid_prev <= key_valid;
-    if (curr_screen == 3'b110 && key_valid && !key_valid_prev) begin
-        if (key_pressed == 8'h6B) lb_page <= 1'b0;  // left arrow
-        if (key_pressed == 8'h74) lb_page <= 1'b1;  // right arrow
+
+    if (curr_screen != 3'b111)
+        lb_page <= 1'b0;                       // always open on page 1
+    else if (key_valid && !key_valid_prev) begin
+        if (key_pressed == 8'h6B) lb_page <= 1'b0;  // left arrow  -> entries 1-5
+        if (key_pressed == 8'h74) lb_page <= 1'b1;  // right arrow -> entries 6-10
     end
 end
 
 localparam logic [9:0] LB_NAME_X = 10'd112;
 localparam logic [9:0] LB_TIME_X = 10'd454;
 localparam logic [9:0] LB_TEXT_H = 10'd43;
-localparam logic [9:0] LB_RANK_X = 10'd40;
+localparam logic [9:0] LB_RANK_X = 10'd24;
 
 logic [9:0] lb_row_start;
 logic [3:0] row_slot;      // 0-4, which of the five drawn rows
@@ -361,7 +364,7 @@ assign lb_y      = 10'((lb_dy * 12'd3) >> 1);
 
 always_comb begin
     if (read_time == 7'h7F)
-        lb_score_ascii = {7'd45, 7'd45, 7'd32};
+        lb_score_ascii = {7'd32, 7'd32, 7'd32};
     else
         lb_score_ascii = {
             7'd48 + 7'(lb_tens),

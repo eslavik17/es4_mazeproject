@@ -28,7 +28,7 @@ module gamestate(
                         maze2: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
                         win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
-                        leaderboard: if (key_pressed != 8'b0) nextstate = title;
+                        leaderboard: if (key_pressed == 8'h5A) nextstate = title;   // Enter -> title
                         default: nextstate = title;
                         endcase
         end

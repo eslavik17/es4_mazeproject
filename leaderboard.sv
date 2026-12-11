@@ -31,6 +31,11 @@ module leaderboard #(
     (* ram_style = "block" *)
     logic [DATA_WIDTH-1:0] entries [0:ENTRIES-1];
 
+    initial begin
+    for (int i = 0; i < ENTRIES; i++)
+        entries[i] = EMPTY_ENTRY;
+    end
+
     logic [DATA_WIDTH-1:0] pending_entry;
     logic [DATA_WIDTH-1:0] ram_data;
     logic [DATA_WIDTH-1:0] ram_write_data;

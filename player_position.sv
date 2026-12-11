@@ -1,8 +1,8 @@
 module player_position #(
 	parameter [6:0] WIDTH = 7'd40,
 	parameter [6:0] HEIGHT = 7'd30,
-	parameter [6:0] START_X = 7'd2,
-	parameter [6:0] START_Y = 7'd2
+	parameter [6:0] START_X = 7'd29,
+	parameter [6:0] START_Y = 7'd27
 ) (
 	input logic clk,
 	input logic reset,
