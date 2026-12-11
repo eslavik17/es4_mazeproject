@@ -18,17 +18,17 @@ module score_text #(
         
 
         // The ascii digits and then the letter s
-        logic [2:0][6:0] score1_ascii;
+        logic [5:0][6:0] score_ascii;
         // Syncronizer
         always_ff @(posedge clk) begin
-                score_ascii <= {7'd48 + 7'(score1_tens), 7'd48 + 7'(score1_ones), 7'd115, 7'd43, 7'd48 + 7'(score2_tens), 7'(score2_ones)};
+                score_ascii <= {7'd48 + 7'(score1_tens), 7'd48 + 7'(score1_ones), 7'd43, 7'd48 + 7'(score2_tens), 7'd48 + 7'(score2_ones)};
         end
         
 
         text_display #(
-                .corner_x(10'd240),
+                .corner_x(10'd100),
                 .corner_y(10'd224),
-                .num_chars(4'd3)
+                .num_chars(4'd5)
                 )
                 my_text (
                         .clk(clk), .x(x), .y(y), .text(score_ascii), .on(on)
