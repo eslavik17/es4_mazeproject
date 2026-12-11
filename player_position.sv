@@ -8,6 +8,7 @@ module player_position #(
 	input logic reset,
 	input logic enable,
         input logic [7:0] key_pressed,
+	input logic [2:0] state,
 	output logic [6:0] player_x, player_y,
 	output logic [1:0] direction,
 	output logic win
@@ -20,8 +21,10 @@ module player_position #(
 	logic req_valid;
 	logic [1:0] req_dir;
 	logic in_bounds;
-	logic wall;   // is the place we are moving into a wall?
-	logic is_end; // is the place we are moving into the end?
+	logic wall1;   // is the place we are moving into a wall?
+	logic is_end1; // is the place we are moving into the end?
+	logic wall2;
+	logic is_end2;
 	logic start;
 
         logic up, down, left, right;
@@ -55,9 +58,17 @@ module player_position #(
 	maze_design maze (
 		.tile_column (next_x),
 		.tile_row    (next_y),
-		.wall        (wall),
+		.wall        (wall1),
 		.is_start    (start), // We don't use this but have to pass something here
-		.is_end      (is_end)
+		.is_end      (is_end1)
+	);
+
+	maze2_design maze2 (
+		.tile_column (next_x),
+		.tile_row (next_y),
+		.wall (wall2),
+		.is_start (start),
+		.is_end (is_end2)
 	);
 
 	always_ff @(posedge clk) begin
@@ -65,17 +76,25 @@ module player_position #(
 		down_prev <= down;
 		left_prev <= left;
 		right_prev <= right;
+		win <= 1'b0;
 		if (reset || !enable) begin
 			player_x <= START_X;
 			player_y <= START_Y;
 			direction <= 2'd3;
-			win <= 1'b0;
 		end else if (req_valid && !win) begin
 			direction <= req_dir;
-			if (in_bounds && !wall) begin
-				player_x <= next_x;
-				player_y <= next_y;
-				if (is_end) win <= 1'b1;
+			if(state == 3'b011) begin
+				if (in_bounds && !wall1) begin
+					player_x <= next_x;
+					player_y <= next_y;
+				end
+				if (is_end1) win <= 1'b1;
+			end else if(state == 3'b100) begin
+				if(in_bounds && !wall2) begin
+					player_x <= next_x;
+					player_y <= next_y;
+				end
+				if (is_end2) win <= 1'b1;
 			end
 		end
 	end

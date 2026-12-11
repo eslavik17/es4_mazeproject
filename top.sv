@@ -51,18 +51,18 @@ logic enable = 1'b1;
 logic [6:0] player_x, player_y;
 logic [1:0] direction;
 logic reset_player_pos, won;
+logic [2:0] curr_screen;
 
 player_position player_pos(
         .clk(clk2),
         .reset(reset_player_pos),
         .enable(enable),
         .key_pressed(key_valid ? key_pressed : 8'b0),
+        .state(curr_screen),
         .player_x(player_x), .player_y(player_y),
         .direction(direction),
         .win(won)
 );
-
-logic [2:0] curr_screen;
 
 logic [6:0] score;
 
@@ -89,7 +89,7 @@ logic pll_locked;
 logic clock_out; 
 
 // These 6 bit rgbs hold the color of the current pixel for each of our screens
-logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb, won_rgb, name_rgb, leader_rgb;
+logic [5:0] maze_rgb, maze2_rgb, start_rgb, lost_rgb, title_rgb, won_rgb, name_rgb, leader_rgb;
 // logic show_start = 1'b1; // this makes it start on the start screen
 logic show_lost = 1'b1; // temporarily making this the first on that comes up 
 // for testing purposes
@@ -166,7 +166,15 @@ leaderboard_screen my_leaderboard_screen(
         .active(valid_top),
         .rgb(leader_rgb)
 );
-    
+
+maze2_gen #(.tile_shift(4)) my_maze2(
+        .valid (valid_top),
+        .row (row_top),
+        .column (col_top),
+        .color (maze2_rgb),
+        .player_x(player_x),
+        .player_y(player_y)
+);
 // This displays the score text (ex: "30s")
 logic score_on;
 
@@ -421,11 +429,12 @@ end
 
 // Sync all vga inputs on a clock
 
-logic [5:0] maze_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
+logic [5:0] maze_r, maze2_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
 logic name_on_r, score_on_r;
 
 always_ff @(posedge clk2) begin
         maze_r <= maze_rgb;
+        maze2_r <= maze2_rgb;
         start_r <= start_rgb;
         lost_r <= lost_rgb;
         title_r <= title_rgb;
@@ -439,8 +448,14 @@ always_ff @(posedge clk2) begin
         {red, green, blue} <= rgb_top;
 end
 
+logic [2:0] prev_state;
+
+always_ff @(posedge clk) begin
+        prev_state <= curr_screen;
+end
+
 always_comb begin
-        reset_player_pos = 1'b1;
+        reset_player_pos = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100);
         reset_player_pos = (curr_screen != 3'b011);
         reset_timer = 1'b1;
         is_timer_paused = 1'b1;
@@ -456,9 +471,14 @@ always_comb begin
                         reset_timer = 1'b0;
                         is_timer_paused = 1'b0;
                 end
-                3'b100: begin rgb_top = score_on ? 6'b111111 : won_r; end
-                3'b101: rgb_top = lost_r;
-                3'b110: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_r; end
+                3'b100: begin 
+                        rgb_top = maze2_r;
+                        //reset_timer = 1'b0;
+                        is_timer_paused = 1'b0;
+                end
+                3'b101: begin rgb_top = score_on ? 6'b111111 : won_r; end
+                3'b110: rgb_top = lost_r;
+                3'b111: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_r; end
                 default: rgb_top = title_r;
         endcase
 end

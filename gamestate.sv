@@ -8,7 +8,7 @@ module gamestate(
   output logic [6:0] score
 );
 
-  typedef enum logic [2:0] {title = 3'b000, start = 3'b001, name = 3'b010, playing = 3'b011, win = 3'b100, lose = 3'b101, leaderboard = 3'b110} statetype;
+  typedef enum logic [2:0] {title = 3'b000, start = 3'b001, name = 3'b010, maze1 = 3'b011, maze2 = 3'b100, win = 3'b101, lose = 3'b110, leaderboard = 3'b111} statetype;
         statetype state, nextstate;
 
         always_ff@(posedge clk, posedge reset) begin
@@ -21,11 +21,12 @@ module gamestate(
                 case(state)
                         title: if (key_pressed != 8'b0) nextstate = start;
                         start: if (key_pressed == 8'b00101001) nextstate = name; 
-                        name: if(key_pressed == 8'b01011010) nextstate = playing;
+                        name: if(key_pressed == 8'b01011010) nextstate = maze1;
 
-                        playing: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
-
-                  win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
+                        maze1: if (won) begin nextstate = maze2; end else if (time_left == 7'b0) nextstate = lose;
+                        
+                        maze2: if (won) begin nextstate = win; end else if (time_left == 7'b0) nextstate = lose;
+                        win: if (key_pressed == 8'b00101001) nextstate = leaderboard;
                         lose: if (key_pressed == 8'b00110001) nextstate = title; else if (key_pressed == 8'b00110101) nextstate = start;
                         leaderboard: if (key_pressed != 8'b0) nextstate = title;
                         default: nextstate = title;
@@ -35,7 +36,8 @@ module gamestate(
         always_ff @(posedge clk, posedge reset) begin
                 if (reset)                       score <= 7'b0;
                 else if (state == start)         score <= 7'b0;      // clear for a new game
-                else if (state == playing && won) score <= 7'd60 - time_left; // capture on win
+                else if (state == maze1 && won) score <= 7'd60 - time_left; // capture on win
+                else if (state == maze2 && won) score <= score + (7'd60 - time_left);
         end
 
         assign curr_state = state;
