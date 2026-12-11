@@ -168,14 +168,14 @@ leaderboard_screen my_leaderboard_screen(
         .rgb(leader_rgb)
 );
 
-/*maze2_gen #(.tile_shift(4)) my_maze2(
-        .valid (valid_top),
-        .row (row_top),
-        .column (col_top),
-        .color (maze2_rgb),
-        .player_x(player_x),
-        .player_y(player_y)
-);*/
+// maze2_gen #(.tile_shift(4)) my_maze2(
+//         .valid (valid_top),
+//         .row (row_top),
+//         .column (col_top),
+//         .color (maze2_rgb),
+//         .player_x(player_x),
+//         .player_y(player_y)
+// );
 // This displays the score text (ex: "30s")
 logic score_on;
 
