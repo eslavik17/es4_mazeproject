@@ -27,6 +27,8 @@ module font_rom (
         if (ch >= 7'd48 && ch <= 7'd57)         idx_next = 6'(ch - 7'd48);
         else if (ch >= 7'd97  && ch <= 7'd122)  idx_next = 6'(ch - 7'd97 + 7'd10);
         else if (ch >= 7'd65  && ch <= 7'd90)   idx_next = 6'(ch - 7'd65 + 7'd10);
+        else if (ch == 7'd43)                   idx = 6'd36;   // +
+        else if (ch == 7'd61)                   idx = 6'd37;   // =
         else                                    idx_next = 6'd63;
     end
 
@@ -488,6 +490,20 @@ module font_rom (
             10'd573: bits = 16'h0e00;  // 'z' row 13
             10'd574: bits = 16'h1ff8;  // 'z' row 14
             10'd575: bits = 16'h1ff8;  // 'z' row 15
+            10'd576: bits = 16'h0180;  // '+' row 4
+            10'd577: bits = 16'h0180;  // '+' row 5
+            10'd578: bits = 16'h0180;  // '+' row 6
+            10'd579: bits = 16'h0180;  // '+' row 7
+            10'd580: bits = 16'h1ff8;  // '+' row 8
+            10'd581: bits = 16'h1ff8;  // '+' row 9
+            10'd582: bits = 16'h0180;  // '+' row 10
+            10'd583: bits = 16'h0180;  // '+' row 11
+            10'd584: bits = 16'h0180;  // '+' row 12
+            10'd585: bits = 16'h0180;  // '+' row 13
+            10'd586: bits = 16'h1ff8;  // '=' row 6
+            10'd587: bits = 16'h1ff8;  // '=' row 7
+            10'd588: bits = 16'h1ff8;  // '=' row 10
+            10'd589: bits = 16'h1ff8;  // '=' row 11
             default: bits = 16'h0000;
         endcase
     end
