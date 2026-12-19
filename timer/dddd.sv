@@ -9,8 +9,6 @@ module dddd (
 logic [13:0] tensplace;
 
 // Do the math to split up the digits. Input `num` is 6 bit unsigned
-//assign ones_digit = 4'(num % 4'd10); // Low digit result is 4 bit unsigned
-
 // Multiply by 102. Intermediate term is 14 bit unsigned
 assign tensplace = num * 7'd103;
 
