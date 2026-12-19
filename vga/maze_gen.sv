@@ -21,11 +21,7 @@ localparam logic [5:0] wall_color   = 6'b00_01_11;   // blue
 localparam logic [5:0] start_color  = 6'b11_11_00;   // yellow
 localparam logic [5:0] end_color   = 6'b11_00_00;   // red
 localparam logic [5:0] player_color = 6'b00_11_00; // green 
-localparam int tile = 1 << tile_shift;
-
-// Calculations needed for circular displays
-//localparam int half = tile / 2; 
-//localparam int radius  = (tile * 3) / 8; // radius of the dot display        
+localparam int tile = 1 << tile_shift;        
 
 localparam logic signed [8:0] half_signed = 9'sd8;
 localparam logic signed [17:0] radius2 = 18'sd36;
