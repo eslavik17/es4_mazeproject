@@ -1,11 +1,9 @@
-// top.sv for Lab07
-// attempting to implement the maze on the vga display
+// top.sv for Lost Block Final Project
 
 module top(
     input logic clk,
     input logic ps2_clk,
     input logic ps2_data,
-    // input logic start_btn, (will eventually need)
     output logic [1:0] red,
     output logic [1:0] green,
     output logic [1:0] blue,
@@ -95,7 +93,7 @@ logic clock_out;
 
 // These 6 bit rgbs hold the color of the current pixel for each of our screens
 logic [5:0] maze_rgb, start_rgb, lost_rgb, title_rgb, won_rgb, name_rgb, leader_rgb;
-// logic show_start = 1'b1; // this makes it start on the start screen
+
 logic show_lost = 1'b1; // temporarily making this the first on that comes up 
 // for testing purposes
 
@@ -119,7 +117,7 @@ vga vga_i (
     .column_out  (col_top)
 );
 
-// Instance to generate the first maze 
+// Instance to generate mazes 
 maze_gen #(.tile_shift(4)) pat (
     .valid (valid_top),
     .row (row_top),
@@ -129,7 +127,7 @@ maze_gen #(.tile_shift(4)) pat (
     .player_y(player_y),
     .state(curr_screen)
 );
-
+//instances of the other screens
 start_screen my_start (
     .x (col_top),
     .y (row_top),
@@ -416,20 +414,6 @@ assign leaderboard_text_on =
     );
 
 
-
-// Stay on the start screen until space is pressed
-// No start button currently implemented so this is commented out for now
-/*
-always_ff @(posedge 2) begin
-    if(start_btn) show_start <= 1'b0; 
-end
-*/ 
-
-// Set color ouput signal to start screen display unless the show_start
-// logic changes to 0. 
-// may need to eventually encode the screens with multiple bits 
-// assign rgb_top = show_start ? start_rgb: maze_rgb;
-
 // Sync all vga inputs on a clock
 
 logic [5:0] maze_r, start_r, lost_r, title_r, won_r, name_r, leader_r;
@@ -448,11 +432,10 @@ always_ff @(posedge clk2) begin
         hsync_top <= hsync_c;
         vsync_top <= vsync_c; 
         {red, green, blue} <= rgb_top;
-        // Attempting to move the sprite
+        //sprite animation
         block_r     <= block_rgb;
         block_hit_r <= block_hit;
 
-        //total_score <= score1 + score2;
 end
 
 logic [2:0] prev_state;
@@ -463,33 +446,30 @@ end
 
 always_comb begin
         reset_player_pos = (curr_screen != 3'b011 && curr_screen != 3'b100) || (curr_screen == 3'b100 && prev_screen != 3'b100);
-        // reset_timer = (curr_screen != 3'b011 && curr_screen != 3'b100);
         is_timer_paused = 1'b1;
         rgb_top = 6'b000000;
-        case (curr_screen)
-                //3'b000: rgb_top = title_r; // title
-                // Changed this to attempt to move the block 
-                3'b000: rgb_top = block_hit_r ? block_r : title_r;  
+        case (curr_screen) 
+                3'b000: rgb_top = block_hit_r ? block_r : title_r;  //animations on title screen
                 3'b001: rgb_top = start_r; // start
                 3'b010: begin
                         rgb_top = name_on ? 6'b111111 : name_r; // get_name
                 end
                 3'b011: begin
-                        rgb_top = maze_r; // maze
+                        rgb_top = maze_r; // maze 1
                         is_timer_paused = 1'b0;
                 end
                 3'b100: begin 
-                        rgb_top = maze_r;
+                        rgb_top = maze_r; // maze 2
                         is_timer_paused = 1'b0;
                 end
-                3'b101: begin rgb_top = score_on ? 6'b111111 : won_r; end
-                3'b110: rgb_top = lost_r;
-                3'b111: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_r; end
+                3'b101: begin rgb_top = score_on ? 6'b111111 : won_r; end //won screen with score font on top
+                3'b110: rgb_top = lost_r; //lost 
+                3'b111: begin rgb_top = leaderboard_text_on ? 6'b111111 : leader_r; end //leaderboard
                 default: rgb_top = title_r;
         endcase
 end
 
-// Attempting to move the sprite 
+//sprite animation 
 logic [5:0] block_rgb, block_r;
 logic       block_hit, block_hit_r;
 
