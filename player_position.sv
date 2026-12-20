@@ -31,7 +31,7 @@ module player_position #(
 	logic pending_move;
 
         logic up, down, left, right;
-
+	//passes the direction the player wants into up, down, left and right
         assign up = key_pressed == 8'b00011101;
         assign down = key_pressed == 8'b00011011;
         assign left = key_pressed == 8'b00011100;
@@ -80,7 +80,7 @@ module player_position #(
 		left_prev <= left;
 		right_prev <= right;
 		win <= 1'b0;
-		if (reset || !enable) begin
+		if (reset || !enable) begin //when reset the player is put back to the start
 			player_x <= START_X;
 			player_y <= START_Y;
 			direction <= 2'd3;
@@ -92,13 +92,13 @@ module player_position #(
 		end else if (pending_move) begin
 			pending_move <= 1'b0;
 			direction <= pending_dir;
-			if(state == 3'b011) begin
+			if(state == 3'b011) begin //checks maze1 when in maze1 
 				if (!wall1) begin
 					player_x <= pending_x;
 					player_y <= pending_y;
 				end
-				if (is_end1) win <= 1'b1;
-			end else if(state == 3'b100) begin
+				if (is_end1) win <= 1'b1; //win goes high if the player is at the end
+			end else if(state == 3'b100) begin //checks maze2 when in maze2
 				if(!wall2) begin
 					player_x <= pending_x;
 					player_y <= pending_y;
