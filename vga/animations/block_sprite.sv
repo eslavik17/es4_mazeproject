@@ -9,10 +9,10 @@ module block_sprite #(
     parameter int         frame       = 1         // move once every "frame" frames
 ) (
     input  logic       clk,      // same clock as the vga module
-    input  logic       vsync,    // vsync from the vga module (vsync_c)
+    input  logic       vsync,    
     input  logic [9:0] x,        // pixel x (col_top)
     input  logic [9:0] y,        // pixel y (row_top)
-    input  logic       active,   // inside visible area (valid_top)
+    input  logic       active,   
     output logic [5:0] rgb,
     output logic       hit       // high where the block is drawn
 );
@@ -20,13 +20,13 @@ module block_sprite #(
     localparam logic [9:0] W = 10'd112;
     localparam logic [9:0] H = 10'd96;
 
-    logic [9:0] x_pos     = block_left;   // constant init, so Yosys accepts it
+    logic [9:0] x_pos     = block_left;   
     logic       direction = 1'b0;         // 0 = moving right, 1 = moving left
     logic       vsync_q   = 1'b0;
     logic [5:0] frame_cnt = 6'd0;
     logic       tick;
 
-    assign tick = vsync && !vsync_q;      // one pulse per frame, during blanking
+    assign tick = vsync && !vsync_q;      // one pulse per frame
 
     always_ff @(posedge clk) begin
         vsync_q <= vsync;
@@ -66,7 +66,7 @@ module block_sprite #(
     assign inside = (x >= x_pos)     && (x < x_pos + W) &&
                     (y >= block_top) && (y < block_top + H);
 
-    // the eyes: tile rows 3..7, tile columns 5..7 and 10..12
+    // the eyes: tile rows 3 through 7, tile columns 5 through 7 and 10 through 12
     assign hole = (trow >= 4'd3 && trow <= 4'd7) &&
                   ((tcol >= 4'd5 && tcol <= 4'd7) || (tcol >= 4'd10 && tcol <= 4'd12));
 

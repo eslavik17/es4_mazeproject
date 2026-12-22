@@ -1,9 +1,8 @@
 /**
  * mypll.sv
  *
- * Given input frequency:        12.000 MHz
- * Requested output frequency:   25.175 MHz
- * Achieved output frequency:    25.125 MHz
+ * Given input frequency of 12 MHz from the FPGA pin 
+ * Achieved output frequency of 25.125 MHz (from Lab 07) 
  */
 
 module mypll(
